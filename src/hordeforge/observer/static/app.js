@@ -42,8 +42,8 @@ async function render(run){
   const response = await fetch('/api/v1/runs/'+encodeURIComponent(run)+'/snapshot')
   if(!response.ok)throw Error()
   const s = await response.json()
-  if(s.run!==run || s.v!==1 || !['mock','preflight','replay'].includes(s.mode) || !run.startsWith(s.mode+'-'))throw Error()
-  if(s.mode==='replay'){
+  if(s.run!==run || s.v!==1 || !['mock','preflight','replay','check'].includes(s.mode) || !run.startsWith(s.mode+'-'))throw Error()
+  if(s.mode==='replay' || s.mode==='check'){
     replay=s
     el('#mode').textContent='PRACTICE REPLAY'
     el('h1').textContent='P04 / Private practice'
@@ -84,6 +84,7 @@ async function render(run){
   el('#notice').hidden=true
   el('.layout').hidden=false
   if(replay)showReplay(s)
+  if(s.mode==='check')follow(s)
   select()
 }
 
@@ -112,7 +113,9 @@ function showReplay(s){
     }
     log.append(a)
   }
-  if(s.as_of_seq===6){
+  if(s.mode==='check'){
+    log.querySelector('.bar span').textContent='6 archived BAND messages'
+  } else if(s.as_of_seq===6){
     const play=document.createElement('button')
     play.textContent='Replay handoffs'
     play.onclick=()=>playArchive(s)
@@ -158,4 +161,93 @@ function playArchive(snapshot){
   }
   el('#notice').hidden=true
   connect()
+}
+
+function follow(initial){
+  const base='/api/v1/runs/'+initial.run
+  const panel=document.createElement('section')
+  panel.id='verification'
+  const bar=document.createElement('div')
+  bar.className='bar'
+  const status=document.createElement('h2')
+  status.setAttribute('role','status')
+  const freshness=document.createElement('span')
+  const detail=document.createElement('p')
+  bar.append(status,freshness)
+  panel.append(bar,detail)
+  el('#floor').before(panel)
+  el('#mode').textContent='PRACTICE CHECK'
+  el('#run').textContent=initial.run
+  el('footer').firstChild.textContent='Read only / Local verification '
+  el('#floor h2').textContent='BAND history / P04'
+  let seq=0, stream, retry, last=0, delay=500, stopped=false, generation=0
+  function apply(s){
+    if(s.run!==initial.run || s.v!==1 || s.mode!=='check' || s.digest!==initial.digest ||
+       !Number.isInteger(s.as_of_seq) || s.as_of_seq<seq)throw Error()
+    seq=s.as_of_seq
+    status.textContent=s.status==='Evidence returned'?'Independent check passed':s.status
+    detail.textContent=s.report?'Report SHA-256 '+s.report:
+      s.status==='Blocked'?'Verification stopped. No passing report.':'Stage 1 / Offline verification of the archived patch'
+    detail.style.overflowWrap='anywhere'
+  }
+  function contact(){
+    last=Date.now()
+    delay=500
+    freshness.textContent='Connected / 0s'
+  }
+  function recover(){
+    if(stopped || retry)return
+    generation++
+    stream?.close()
+    last=0
+    freshness.textContent='Stale / reconnecting'
+    retry=setTimeout(async()=>{
+      retry=null
+      if(stopped)return
+      try{
+        const r=await fetch(base+'/snapshot',{signal:AbortSignal.timeout(5000)})
+        if(!r.ok)throw Error()
+        const item=await r.json()
+        if(stopped)return
+        apply(item)
+        open()
+      }catch{recover()}
+    },delay)
+    delay=Math.min(8000,delay*2)
+  }
+  function open(){
+    const id=++generation
+    stream=new EventSource(base+'/stream?after='+seq)
+    stream.onopen=()=>{if(id===generation)contact()}
+    stream.addEventListener('heartbeat',()=>{if(id===generation)contact()})
+    stream.addEventListener('reset',()=>{if(id===generation)recover()})
+    stream.onerror=()=>{if(id===generation)recover()}
+    stream.onmessage=e=>{
+      if(id!==generation)return
+      try{
+        const s=JSON.parse(e.data)
+        if(s.run!==initial.run || s.v!==1 || Number(e.lastEventId)!==s.as_of_seq)throw Error()
+        if(s.as_of_seq<=seq)return
+        if(s.as_of_seq!==seq+1)throw Error()
+        apply(s)
+        contact()
+      }catch{recover()}
+    }
+  }
+  window.addEventListener("offline",recover)
+  const clock=setInterval(()=>{
+    if(!last)return
+    const age=Math.floor((Date.now()-last)/1000)
+    if(age>32)recover()
+    else freshness.textContent='Connected / '+age+'s'
+  },1000)
+  window.addEventListener('pagehide',()=>{
+    stopped=true
+    clearTimeout(retry)
+    clearInterval(clock)
+    stream?.close()
+  },{once:true})
+  apply(initial)
+  freshness.textContent="Connecting"
+  open()
 }

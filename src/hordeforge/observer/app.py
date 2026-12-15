@@ -1,19 +1,23 @@
+import asyncio
 import re
 import sqlite3
 from contextlib import closing
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .schemas import RUN, Snapshot, Replay
+from .schemas import RUN, Snapshot, Replay, Check
 
 STATIC = Path(__file__).parent / "static"
 
 
 def create_app(public, run):
     pattern = r"^replay-[0-9a-f]{16}$" if run and run.startswith("replay-") else RUN
+    checking = bool(run and run.startswith("check-"))
+    if checking:
+        pattern = r"^check-[a-f0-9]{16}$"
     if run is not None and not re.fullmatch(pattern, run):
         raise ValueError("Invalid run")
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -34,7 +38,7 @@ def create_app(public, run):
         if key != run:
             raise HTTPException(404, "Unknown run")
         replay = key.startswith("replay-")
-        if after is not None and not replay:
+        if after is not None and not (replay or checking):
             raise HTTPException(404, "No replay")
         try:
             uri = (public / f"{run}.sqlite").absolute().as_uri()
@@ -46,7 +50,7 @@ def create_app(public, run):
                                       (after,)).fetchall()
             items = []
             for seq, payload in rows:
-                item = (Replay if replay else Snapshot).model_validate_json(payload)
+                item = (Check if checking else Replay if replay else Snapshot).model_validate_json(payload)
                 if item.run != key or item.as_of_seq != seq:
                     raise ValueError()
                 if replay and [e.seq for e in item.events] != list(range(1, seq+1)):
@@ -54,7 +58,7 @@ def create_app(public, run):
                 if after is not None and seq != after + len(items) + 1:
                     raise ValueError()
                 items.append(item)
-            if items or after == 6:
+            if items or after == 6 or (checking and after is not None):
                 return items
         except (sqlite3.Error, ValueError):
             pass
@@ -64,8 +68,53 @@ def create_app(public, run):
     def snapshot(key: str):
         return read(key)[0]
 
+    slots = asyncio.Semaphore(3)
+
+    @app.get("/api/v1/runs/{key}/stream")
+    async def stream(key: str, request: Request, after: int = 0):
+        if not checking or key != run:
+            raise HTTPException(404, "Unknown check")
+        try:
+            cursor = int(request.headers.get("last-event-id", after))
+        except ValueError:
+            raise HTTPException(422, "Invalid cursor")
+        latest = (await asyncio.to_thread(read, key))[0]
+        if not 0 <= cursor <= latest.as_of_seq:
+            raise HTTPException(409, "Refresh snapshot")
+        if slots.locked():
+            raise HTTPException(429, "Observer busy")
+        await slots.acquire()
+
+        async def watch(position):
+            try:
+                tick = 0
+                while True:
+                    try:
+                        rows = await asyncio.to_thread(read, key, position)
+                    except HTTPException:
+                        yield "event: reset\ndata: {}\n\n"
+                        return
+                    for row in rows:
+                        position = row.as_of_seq
+                        yield f"id: {position}\ndata: {row.model_dump_json()}\n\n"
+                    if tick % 20 == 0:
+                        yield ": heartbeat\nevent: heartbeat\ndata: {}\n\n"
+                    tick += 1
+                    await asyncio.sleep(.75)
+            finally:
+                slots.release()
+        return StreamingResponse(watch(cursor), media_type="text/event-stream")
+
     @app.get("/api/v1/runs/{key}/events")
-    def events(key: str, after: int = 0):
+    def events(key: str, after: int = 0, limit: int = 50):
+        if checking:
+            if not 1 <= limit <= 200 or after < 0:
+                raise HTTPException(422, "Invalid page")
+            latest = read(key)[0]
+            if after > latest.as_of_seq:
+                raise HTTPException(409, "Refresh snapshot")
+            rows = read(key, after)[:limit]
+            return dict(events=rows, earliest=1, next_cursor=rows[-1].as_of_seq if rows else after)
         # A finite export has no future events or heartbeats.
         if not 0 <= after <= 6:
             raise HTTPException(409, "Refresh snapshot")

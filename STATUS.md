@@ -1,13 +1,14 @@
-# Phase 2 / F1 in progress | 15 Dec 2026
-- P04 archived practice only. No new BAND turns, evaluated job or accepted revision.
-- uv run hf replay-p04 verified pinned export and candidate links twice. Derived patch
-  reproduced both reviewed files byte-for-byte in a temporary directory.
-- uv run hf observe --run-id replay-2110056ca7083a6f --port 8766 serves finite replay.
-- 13 pytest passed (one test-client warning). tools/check_f0.py passed.
-- tools/check_f1.py passed archived U02 refs, U03 duplicate, resume after 2 and
-  gap fallback. Reviewed local phase2/p04.png. No live latency measurement.
-- Next implement generic stage-scoped toy intake, independent evidence return and
-  live SSE freshness/recovery. Replay cannot certify these. No new run authorized.
+# Phase 2 / F1 complete | 15 Dec 2026
+- Thin H3 proof combines real archived P04 BAND evidence and live local verification.
+- No new BAND turns, evaluated job or accepted revision. No fresh seat dispatch.
+- See PHASE2.md. Run check-3cb761afe507d920 on port 8768, screenshot check.png reviewed.
+- Verified immutable patch, all 7 routed IDs and checker return. Local report SHA-256
+  16eb3773873d2e0aac201645d329e4934f1d812ffbf48360a0e2ca0a3017916e
+- Docker independent check 2073600 pairs, failures 1440 to 0, 16 invalid cases passed.
+- 18 pytest passed (one test-client warning). Duplicate claim refused. F0 and F1 passed.
+- U02 archived refs, U03 duplicate/gap/resume, wrong run/version and offline recovery
+  passed in Chrome. Live transitions observed. Performance budgets remain unmeasured.
+- Next Phase 3 bounded repair, stage validation, budget holds, isolation and F2.
 # HordeForge | 15 Dec 2026 | Phase 1 / F0 complete
 No evaluated job sent. No accepted service revision. No BAND turns in Phase 1.
 Operator instructions and pinned upstream guide in PHASE1.md.
@@ -23,8 +24,7 @@ Operator instructions and pinned upstream guide in PHASE1.md.
   Chrome 200% zoom, empty workspace and invalid mode passed. Separate OS identity and full live U checks remain for later phases.
 - Local read-only mock observer on port 8765. No live dispatch or usage estimates.
 - Confirm registration. Only docker-desktop WSL2 present. Official harness and toy
-  rehearsal pending. Next Phase 2/F1 after review: stage-scoped real snapshot handoff
-  and live observer with disposable toy result checkout. No evaluated run authorized.
+  rehearsal pending. No evaluated run authorized.
 ## P04 live private practice | T15 passed
 - One kickoff, three dedicated Codex seats, no steering. Deliberately flawed starter.
 - Boss assigned, generator submitted, checker reproduced equal-time bug and requested repair.

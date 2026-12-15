@@ -38,3 +38,15 @@ class Replay(BaseModel):
     digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     as_of_seq: int = Field(ge=1, le=6)
     events: list[Handoff] = Field(min_length=1, max_length=6)
+
+class Check(Replay):
+    run: str = Field(pattern=r"^check-[0-9a-f]{16}$")
+    mode: Literal["check"] = "check"
+    stage: Literal[1] = 1
+    profile: Literal["H3"] = "H3"
+    as_of_seq: int = Field(ge=1, le=5)
+    utc: AwareDatetime
+    status: Literal["Ready", "Checking baseline", "Checking patch", "Evidence returned", "Blocked"]
+    report: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    job: str = Field(pattern=r"^[a-f0-9]{64}$")
+    kickoff: str = Field(pattern=r"^[a-f0-9-]{36}$")

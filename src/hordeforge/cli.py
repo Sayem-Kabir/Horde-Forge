@@ -11,11 +11,16 @@ def main():
     prep.add_argument("--repo", type=Path, default=root / "official")
     prep.add_argument("--mode", choices=["mock", "preflight"], default="mock")
     commands.add_parser("replay-p04")
+    commands.add_parser("open-check")
+    commands.add_parser("verify-check").add_argument("run")
     obs = commands.add_parser("observe")
     obs.add_argument("--run-id", help="Omit to show an empty workspace")
     obs.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
-    if args.command == "replay-p04":
+    if args.command in ("open-check", "verify-check"):
+        from .verification import create, execute
+        print(create(root.parent) if args.command == "open-check" else execute(root.parent, args.run))
+    elif args.command == "replay-p04":
         from .replay import import_replay
         print(import_replay(root.parent))
     elif args.command == "prepare":
