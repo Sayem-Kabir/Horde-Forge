@@ -1,30 +1,62 @@
-# Phase 3 | First local verification milestone
+# Phase 3 | H3 practice acceptance
 
-The local checker validates the two-step P04 practice graph, scopes it to the
-job, probe, image and patch, and admits at most the baseline and one archived
-repair. This does not yet request a repair from a seat. The practice budget
-of three local check admissions with one protected for release is a fixture.
-No financial ceiling or token reservation is inferred.
+The controller admits a baseline and at most one repair. The practice adapter
+reconciles an existing BAND export with frozen packets. It never dispatches seats.
+Its single authorized task is P04. The checker must reproduce a defect twice in
+fresh containers before the archived repair becomes eligible. One check admission
+includes the clean retry. The three-unit practice cap protects one release unit.
+Neither a provider token limit nor an organizer score is inferred.
 
-Use the PHASE2.md local reproduction steps with a new check and a free port.
-After the live exercise, run uv run python tools/check_f2.py PORT against it.
-The previous result can be served with the following command.
+## Reproduce
 
-    uv run hf observe --run-id check-030c8e592609cb61 --port 8769
+Use the PHASE2.md requirements and a fresh local check. The pinned Docker image
+must already exist. In a separate terminal replace RUN with the printed ID.
 
-## Evidence
+    uv run hf open-check
+    uv run hf observe --run-id RUN --port 8770
 
-Python 3.12 local pytest suite passed 29 tests. The Docker probe reproduced
-1440 failures and verified zero after repair. Live and F2 browser checks passed.
-Private report SHA-256 for the run above is
-0320f445efe4017c2badd0989eef0ef31ce963f7e646daab7d4ef1d9d95bd941.
+    uv run python tools/check_live.py RUN 8770
+    uv run python tools/check_f2.py 8770
+    uv run python tools/check_stream.py 8770
+    uv run python -m pytest -q
 
-## Remaining scope
+Only check_live starts the verification. Each check has one claim. Inspect an
+interrupted run before taking any action. Pending messages require reconciliation.
+An expired review stays charged. A replacement must have a fresh ID and budget.
+Changing stage, suite or dependencies requires a rebuilt graph and fresh evidence.
+The local clock sets lease expiry. No release ref is written by this controller.
 
-- T01 and T03 have smoke coverage. Verify mandate invariance across real job
-  preparation and serialize overlapping write scopes. T02 graph rejection tested.
-- T04 and T07 cover local debit identity and restart only. Test outbox receipts.
-- T05 needs lease expiry, epoch fencing and quarantine. T06 race passed.
-- T08 needs runner limits and denial cases. T09 needs independent classification.
-- T10 detects scope changes. Rebuild invalidated tasks and reject stale evidence.
-- F2 needs unresolved and failed checker cases beyond the archived P04 path.
+## Observed evidence
+
+Python 3.12.8, pytest 9.2.0, Docker Engine 29.1.3, Playwright 1.63.0.
+The suite passed 48 tests with one FastAPI test-client deprecation warning.
+Run check-28e8542e143b6d45 passed check_live, check_f2 and check_stream.
+The private JSON report is named by its verified SHA-256 under the run folder
+in the existing local phase2 evidence store.
+
+    117ddb8d4ce558b8c11ef27882f89ec28c64a1e3f163921330c3130883808ca6
+
+| Check | Exercise and result |
+|---|---|
+| T01 | Prepared two unrelated mock jobs and compared all three frozen mandate hashes. Identical. |
+| T02 | Rejected cycles, missing dependencies, duplicate IDs and omitted requirements. |
+| T03 | All input permutations prioritized the mandatory chain. A single worker and prerequisite gate serialize writes within the run. |
+| T04 | Identical review kept one debit. Changed payload under the same ID was rejected. |
+| T05 | Expired result quarantined before and after replacement. Current epoch unchanged. |
+| T06 | Two five-unit requests raced against cap ten and hold two. Only one succeeded. Insufficient chain budget rolled back both debits. |
+| T07 | Local restart simulations before send, at uncertain delivery and after receipt preserved reservations and prevented duplicate sends and claims. |
+| T08 | Rejected wrong recipient and invalid file scopes. Docker fixture verified non-root, denied writes, bounded output and rejected premature numeric exit. |
+| T09 | Reproduced 1440 failures twice, then verified zero after repair across 2073600 pairs and 16 invalid calls. Unit fixtures distinguished wrong expectations, flaky observations and infrastructure faults. |
+| T10 | Stage, protected probe and dependency changes retired prior results and rebuilt the chain. Late returns were quarantined. |
+
+F2 links both candidate hashes to real archived handoffs. The browser matched
+the private ledger across four snapshots. Final spend was two local checks,
+zero reserved and one held. Unknown tokens stayed unknown. Injected browser cases
+showed unresolved, invalid, infrastructure and failed outcomes without claiming a pass.
+
+The runner uses an existing pinned image, a read-only disposable mount, disabled
+network, dropped capabilities, no privilege escalation, one CPU, 128 MiB memory,
+32 PIDs, 35 seconds per probe and a 4096-byte combined output limit. The result
+format is checked for this pinned exercise only. It cannot authenticate arbitrary
+candidate output. Do not extend this adapter to unreviewed submissions.
+No new live BAND send, organizer harness, image build or evaluated run was tested.

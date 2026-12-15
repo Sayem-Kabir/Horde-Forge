@@ -5,36 +5,14 @@ import json
 from pathlib import Path
 import secrets
 import sqlite3
-import subprocess
-import tempfile
 
 from .kernel import sha
 from .observer.schemas import Check, Replay, CheckBudget
-from .stage import Budget, Task, plan, fingerprint
-from .replay import EXPORT, FILES, checked_patch, import_replay, unpack
+from .stage import Budget, Task, fingerprint
+from .replay import EXPORT, checked_patch, import_replay, unpack
 
-IMAGE = "sha256:f3fa41d74a768c2fce8016b98c191ae8c1bacd8f1152870a3f9f87d350920b7c"
-PROBE = """
-import sys
-sys.path.insert(0, '/work')
-from elapsed import minutes
-times = [f'{t//60:02}:{t%60:02}' for t in range(1440)]
-errors = 0
-for i, a in enumerate(times):
-    for j, b in enumerate(times):
-        got = minutes(a,b)
-        assert type(got) is int
-        if got != (j-i)%1440:
-            assert i == j and got == 1440
-            errors += 1
-invalid = ['24:00','23:60','1:00','12:00\\n',None,123,' 0:00',chr(0xff10)+'0:00']
-for x in invalid:
-    for args in [(x,'12:00'), ('12:00',x)]:
-        try: minutes(*args)
-        except ValueError: continue
-        raise AssertionError()
-print(errors)
-"""
+from .runner import IMAGE, PROBE, probe, classify
+from .controller import Controller, Review
 
 
 def encode(obj):
@@ -87,20 +65,7 @@ def create(root):
     return run
 
 
-def probe(files):
-    with tempfile.TemporaryDirectory() as tmp:
-        for name in FILES:
-            (Path(tmp)/name).write_bytes(files[name])
-        output = subprocess.check_output([
-            "docker", "run", "--rm", "--pull=never", "--network=none", "--read-only",
-            "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=65534:65534",
-            "--cpus=1", "--memory=128m", "--pids-limit=32",
-            "--mount", f"type=bind,src={tmp},dst=/work,readonly", IMAGE,
-            "python", "-I", "-B", "-c", PROBE], timeout=35)
-        return int(output.strip())
-
-
-def verify_stage(folder, item, check):
+def verify_stage(folder, item):
     first, before = unpack((folder/"base.txt").read_bytes())
     final, after = unpack((folder/"result.txt").read_bytes())
     patch = (folder/"repair.patch").read_bytes()
@@ -108,9 +73,7 @@ def verify_stage(folder, item, check):
             [e.candidate for e in item.events] != [None, first, first, final, final, None] or
             sha(patch) != item.digest or checked_patch(before, after) != patch):
         raise ValueError("Frozen review mismatch")
-    if check(before) != 1440:
-        raise ValueError("Reported baseline defect not reproduced")
-    return after
+    return before, after
 
 
 def execute(root, run):
@@ -125,9 +88,9 @@ def execute(root, run):
             raise ValueError("Projection differs from private stage")
         if item.run != run or item.status != "Ready":
             raise ValueError("Unexpected job")
-        if item.scope and item.scope != scope_for(item.job, item.digest):
+        if item.scope != scope_for(item.job, item.digest):
             raise ValueError("Check scope changed")
-        budget = Budget(folder/"budget.sqlite", cap=3, hold=1)
+        budget = Controller(folder/"budget.sqlite", cap=3, hold=1)
         with (folder/"claim").open("xb") as claim:
             claim.write(encode(dict(run=run, job=item.job, stage=item.stage, patch=item.digest)))
 
@@ -148,31 +111,39 @@ def execute(root, run):
             if (sha(raw) != EXPORT or data["room"]["id"] != item.room or
                     messages[0]["id"] != item.kickoff or inspect_chain(messages,item.events) != item.job):
                 raise ValueError("Invalid job binding")
-            chain = plan([Task("baseline", ("reproduce",)),
+            before, after = verify_stage(private, item)
+            chain = budget.activate(item.scope, [Task("baseline", ("reproduce",)),
                           Task("repair", ("regression",), ("baseline",))],
                          ("reproduce", "regression"))
-            for name in chain:
-                if not budget.reserve(name, item.scope or item.digest, 1):
-                    raise ValueError("Duplicate reservation")
-            if not budget.start("baseline"):
-                raise ValueError("Baseline already claimed")
+            base, repair = item.events[1], item.events[3]
+            budget.prepare_chain(Review(base.message,chain[0],item.scope,base.candidate),
+                Review(repair.message,chain[1],item.scope,repair.candidate,base.candidate))
+
+            def review(event, receipt, files):
+                if not budget.mark_sent(event.message):
+                    raise ValueError("Duplicate review")
+                budget.receive(event.message,receipt.message,"discriminator_a")
+                epoch = budget.claim(event.message)
+                result, count = classify(lambda: probe(files))
+                if not budget.finish(epoch,result):
+                    raise ValueError("Stale review")
+                return result, count
+
             publish("Checking baseline")
-            candidate = verify_stage(private, item, probe)
-            item.baseline_failures = 1440
-            budget.settle("baseline", 1)
-            if not budget.start("repair"):
-                raise ValueError("Repair already claimed")
+            item.baseline_verdict, item.baseline_failures = review(base,item.events[2],before)
+            if item.baseline_verdict != "FAILED" or item.baseline_failures != 1440:
+                raise ValueError("Reported baseline defect not reproduced")
             publish("Checking patch")
-            item.repaired_failures = probe(candidate)
-            budget.settle("repair", 1)
-            if item.repaired_failures != 0:
+            item.repair_verdict, item.repaired_failures = review(repair,item.events[4],after)
+            if item.repair_verdict != "VERIFIED":
                 raise ValueError("Check failed")
             evidence = encode(dict(run=run, job=item.job, stage=1, export=EXPORT, room=item.room,
                 scope=item.scope, budget=budget.snapshot(),
                 messages=[item.kickoff]+[e.message for e in item.events], patch=item.digest,
                 base=item.events[1].candidate, candidate=item.events[3].candidate,
                 probe=sha(PROBE.encode()), image=IMAGE, pairs=2073600, invalid=16,
-                baseline_failures=1440, candidate_failures=0, result="PASS"))
+                baseline_failures=item.baseline_failures, candidate_failures=item.repaired_failures,
+                baseline_verdict=item.baseline_verdict, repair_verdict=item.repair_verdict, result="PASS"))
             digest = sha(evidence)
             with (folder/(digest+".json")).open("xb") as report:
                 report.write(evidence)

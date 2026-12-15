@@ -30,5 +30,18 @@ with sync_playwright() as pw:
     for i, index in enumerate((1,3)):
         lab.locator("a").nth(i).click()
         expect(page.locator("#candidate")).to_have_text(rows[-1]["events"][index]["candidate"])
+    for verdict in ("UNCERTAIN","INVALID_TEST","INFRASTRUCTURE","FAILED"):
+        sample = dict(rows[-1],status="Blocked",repair_verdict=verdict,
+                      repaired_failures=1 if verdict=="FAILED" else None,report=None)
+        test = browser.new_page()
+        test.route("**/snapshot",lambda route: route.fulfill(json=sample))
+        test.route("**/stream?*",lambda route: route.abort())
+        test.goto(url)
+        expect(test.locator("#verification h2")).to_have_text("Blocked")
+        expect(test.locator("#lab a").last).to_contain_text(verdict)
+        expect(test.locator("#verification p")).to_contain_text("No passing report")
+        expect(test.locator("#lab a").last).not_to_contain_text("0 failures")
+        test.close()
+    print("PASS injected browser cases for blocked, uncertain, invalid and failed checks")
     browser.close()
 print("PASS F2 practice lineage, U05 unknown tokens and local ledger")

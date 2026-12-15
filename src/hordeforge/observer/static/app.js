@@ -273,6 +273,8 @@ function drawLab(lab,s){
   line('span','Stage 1 / Archived repair',header)
   for(const [label,index,count] of [['Baseline',1,s.baseline_failures],['Repair',3,s.repaired_failures]]){
     const link=line('a',label+' / '+(count==null?'Unverified':count.toLocaleString('en-US')+' failures'))
+    const verdict=index===1?s.baseline_verdict:s.repair_verdict
+    if(verdict && (count==null || verdict!=='UNTESTED'))link.append(' / '+verdict)
     link.className='event'
     link.href='#message'+s.events[index].seq
     line('code',s.events[index].candidate,link)

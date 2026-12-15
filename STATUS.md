@@ -1,11 +1,11 @@
-# Phase 3 / F2 in progress | 15 Dec 2026
-- Local P04 rerun check-030c8e592609cb61 on port 8769. No BAND turns or accepted revision.
-- 29 pytest passed. Stage graph and priority, scope fingerprints, local duplicate,
-  hold race T06 and restart tested. One test-client deprecation warning.
-- tools/check_live.py and tools/check_f2.py passed. F2 screenshot check.png reviewed.
-- U05 partial. Two local admissions spent, one held, tokens unknown. No lag measurement.
-- Next implement fenced repair leases, runner output bounds and failure classification.
-- See PHASE3.md for evidence and pending T01-T10 coverage.
+# Phase 3 / F2 complete for H3 practice | 15 Dec 2026
+- T01-T10 exercised locally. 48 pytest passed, one deprecation warning. See PHASE3.md.
+- Verified archived practice check-28e8542e143b6d45. No new BAND or evaluated run.
+- Failed baseline reproduced twice, 1440 to 0 failures. No accepted service revision.
+- tools/check_live.py, check_stream.py, check_f2.py passed on port 8770.
+- F2/U05 ledger, unknown usage and unresolved outcomes checked. check.png reviewed.
+- 2 local admissions spent, 1 held. Provider tokens unknown. No lag measurement.
+- Next Phase 4 integration journal, interruption recovery, offline release, T11-T14 and F3.
 # Phase 2 / F1 complete | 15 Dec 2026
 - Thin H3 proof combines real archived P04 BAND evidence and live local verification.
 - No new BAND turns, evaluated job or accepted revision. No fresh seat dispatch.

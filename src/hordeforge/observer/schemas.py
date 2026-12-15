@@ -48,7 +48,12 @@ class CheckBudget(BaseModel):
     available: int
 
 
+Verdict = Literal["VERIFIED","FAILED","INVALID_TEST","UNCERTAIN","INFRASTRUCTURE","UNTESTED"]
+
+
 class Check(Replay):
+    baseline_verdict: Verdict = "UNTESTED"
+    repair_verdict: Verdict = "UNTESTED"
     budget: CheckBudget | None = None
     scope: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     baseline_failures: int | None = Field(default=None, ge=0)
