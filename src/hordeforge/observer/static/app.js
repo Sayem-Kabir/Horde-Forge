@@ -175,7 +175,10 @@ function follow(initial){
   const detail=document.createElement('p')
   bar.append(status,freshness)
   panel.append(bar,detail)
-  el('#floor').before(panel)
+  const lab=document.createElement('section')
+  lab.id='lab'
+  el('#floor').before(panel,lab)
+  lab.hidden=true
   el('#mode').textContent='PRACTICE CHECK'
   el('#run').textContent=initial.run
   el('footer').firstChild.textContent='Read only / Local verification '
@@ -184,6 +187,7 @@ function follow(initial){
   function apply(s){
     if(s.run!==initial.run || s.v!==1 || s.mode!=='check' || s.digest!==initial.digest ||
        !Number.isInteger(s.as_of_seq) || s.as_of_seq<seq)throw Error()
+    if(s.budget)drawLab(lab,s)
     seq=s.as_of_seq
     status.textContent=s.status==='Evidence returned'?'Independent check passed':s.status
     detail.textContent=s.report?'Report SHA-256 '+s.report:
@@ -250,4 +254,30 @@ function follow(initial){
   apply(initial)
   freshness.textContent="Connecting"
   open()
+}
+
+function drawLab(lab,s){
+  const b=s.budget
+  if(b.cap-b.hold-b.spent-b.reserved!==b.available)throw Error()
+  lab.hidden=false
+  lab.replaceChildren()
+  function line(tag,text,parent=lab){
+    const node=document.createElement(tag)
+    node.textContent=text
+    parent.append(node)
+    return node
+  }
+  const header=line('div','')
+  header.className='bar'
+  line('h2','Evidence lab',header)
+  line('span','Stage 1 / Archived repair',header)
+  for(const [label,index,count] of [['Baseline',1,s.baseline_failures],['Repair',3,s.repaired_failures]]){
+    const link=line('a',label+' / '+(count==null?'Unverified':count.toLocaleString('en-US')+' failures'))
+    link.className='event'
+    link.href='#message'+s.events[index].seq
+    line('code',s.events[index].candidate,link)
+  }
+  line('p','Local checks / '+b.spent+' spent / '+b.reserved+' reserved / '+b.hold+
+       ' held for release / '+b.available+' available / '+b.cap+' total')
+  line('p','Provider tokens / Unknown')
 }

@@ -39,7 +39,20 @@ class Replay(BaseModel):
     as_of_seq: int = Field(ge=1, le=6)
     events: list[Handoff] = Field(min_length=1, max_length=6)
 
+class CheckBudget(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    cap: int = Field(ge=0)
+    hold: int = Field(ge=0)
+    spent: int = Field(ge=0)
+    reserved: int = Field(ge=0)
+    available: int
+
+
 class Check(Replay):
+    budget: CheckBudget | None = None
+    scope: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    baseline_failures: int | None = Field(default=None, ge=0)
+    repaired_failures: int | None = Field(default=None, ge=0)
     run: str = Field(pattern=r"^check-[0-9a-f]{16}$")
     mode: Literal["check"] = "check"
     stage: Literal[1] = 1
