@@ -1,3 +1,9 @@
+# Phase 4 / F3 in progress | 15 Dec 2026
+- T11-T13 local Git exercises passed. 56 pytest passed with one warning.
+- tools/check_integration.py verified P04 in private integration-8b19e0e3a7e2833f.
+- Deliberate regression INCOMPLETE. Practice revision 1a1d7a00980ae7c8ba0f15ace67b9b6420a96684 preserved.
+- No accepted service revision or new BAND dispatch. See PHASE4.md.
+- Next connect controller authority, test isolated offline release T14 and implement F3.
 # Phase 3 / F2 complete for H3 practice | 15 Dec 2026
 - T01-T10 exercised locally. 48 pytest passed, one deprecation warning. See PHASE3.md.
 - Verified archived practice check-28e8542e143b6d45. No new BAND or evaluated run.
@@ -5,7 +11,6 @@
 - tools/check_live.py, check_stream.py, check_f2.py passed on port 8770.
 - F2/U05 ledger, unknown usage and unresolved outcomes checked. check.png reviewed.
 - 2 local admissions spent, 1 held. Provider tokens unknown. No lag measurement.
-- Next Phase 4 integration journal, interruption recovery, offline release, T11-T14 and F3.
 # Phase 2 / F1 complete | 15 Dec 2026
 - Thin H3 proof combines real archived P04 BAND evidence and live local verification.
 - No new BAND turns, evaluated job or accepted revision. No fresh seat dispatch.
