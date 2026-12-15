@@ -1,0 +1,40 @@
+from typing import Literal
+from pydantic import BaseModel, ConfigDict, Field, AwareDatetime
+
+RUN = r"^(mock|preflight)-[0-9a-f]{16}$"
+
+
+class Snapshot(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    v: Literal[1] = 1
+    run: str = Field(pattern=RUN)
+    mode: Literal["mock", "preflight"]
+    track: Literal["toy", "exposure"]
+    profile: Literal["H3"] = "H3"
+    phase: Literal["PREFLIGHT"] = "PREFLIGHT"
+    stage: Literal[1] = 1
+    as_of_seq: Literal[1] = 1
+    event: Literal["inputs.captured"] = "inputs.captured"
+    digest: str = Field(pattern="^[0-9a-f]{64}$")
+    utc: AwareDatetime
+
+
+class Handoff(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    seq: int = Field(ge=1, le=6)
+    message: str = Field(pattern=r"^[a-f0-9-]{36}$")
+    utc: AwareDatetime
+    action: Literal["Assigned", "Submitted", "Repair requested", "Resubmitted", "Passed", "Reported"]
+    actor: Literal["Boss", "Generator A", "Discriminator A"]
+    candidate: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+
+class Replay(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    v: Literal[1] = 1
+    run: str = Field(pattern=r"^replay-[0-9a-f]{16}$")
+    mode: Literal["replay"] = "replay"
+    room: str = Field(pattern=r"^[a-f0-9-]{36}$")
+    digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    as_of_seq: int = Field(ge=1, le=6)
+    events: list[Handoff] = Field(min_length=1, max_length=6)

@@ -1,0 +1,90 @@
+import re
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, Response
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from .schemas import RUN, Snapshot, Replay
+
+STATIC = Path(__file__).parent / "static"
+
+
+def create_app(public, run):
+    pattern = r"^replay-[0-9a-f]{16}$" if run and run.startswith("replay-") else RUN
+    if run is not None and not re.fullmatch(pattern, run):
+        raise ValueError("Invalid run")
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+    @app.middleware("http")
+    async def protect(request: Request, call_next):
+        if request.method not in ("GET", "HEAD"):
+            return JSONResponse({"detail":"Read only"}, status_code=405)
+        response = await call_next(request)
+        response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; object-src 'none'"
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    def read(key, after=None):
+        if not re.fullmatch(pattern, key):
+            raise HTTPException(422, "Invalid run")
+        if key != run:
+            raise HTTPException(404, "Unknown run")
+        replay = key.startswith("replay-")
+        if after is not None and not replay:
+            raise HTTPException(404, "No replay")
+        try:
+            uri = (public / f"{run}.sqlite").absolute().as_uri()
+            with closing(sqlite3.connect(uri + "?mode=ro", uri=True, timeout=.2)) as db:
+                if after is None:
+                    rows = db.execute("SELECT seq,data FROM snapshots ORDER BY seq DESC LIMIT 1").fetchall()
+                else:
+                    rows = db.execute("SELECT seq,data FROM snapshots WHERE seq>? ORDER BY seq LIMIT 100",
+                                      (after,)).fetchall()
+            items = []
+            for seq, payload in rows:
+                item = (Replay if replay else Snapshot).model_validate_json(payload)
+                if item.run != key or item.as_of_seq != seq:
+                    raise ValueError()
+                if replay and [e.seq for e in item.events] != list(range(1, seq+1)):
+                    raise ValueError()
+                if after is not None and seq != after + len(items) + 1:
+                    raise ValueError()
+                items.append(item)
+            if items or after == 6:
+                return items
+        except (sqlite3.Error, ValueError):
+            pass
+        raise HTTPException(503, "Projection unavailable")
+
+    @app.get("/api/v1/runs/{key}/snapshot")
+    def snapshot(key: str):
+        return read(key)[0]
+
+    @app.get("/api/v1/runs/{key}/events")
+    def events(key: str, after: int = 0):
+        # A finite export has no future events or heartbeats.
+        if not 0 <= after <= 6:
+            raise HTTPException(409, "Refresh snapshot")
+        items = read(key, after)
+        body = "".join(f"id: {item.as_of_seq}\ndata: {item.model_dump_json()}\n\n" for item in items)
+        return Response(body, media_type="text/event-stream")
+
+    @app.get("/run.json")
+    def identity():
+        return {"run":run}
+
+    @app.get("/")
+    def home():
+        return FileResponse(STATIC / "index.html")
+
+    @app.get("/{asset}")
+    def assets(asset: str):
+        if asset not in ("app.js", "styles.css"):
+            raise HTTPException(404)
+        return FileResponse(STATIC / asset)
+    return app
+
