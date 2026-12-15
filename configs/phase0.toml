@@ -1,0 +1,12 @@
+# Rehearsal roster only. No live job, credentials or event configuration.
+mode = "practice"
+profile = "H3"
+provider = "codex"
+model_switching = false
+learning = false
+jobs = ["examples/intervals.md", "examples/labels.md"]
+
+[mandates]
+boss = "mandates/boss.md"
+generator_a = "mandates/generator_a.md"
+discriminator_a = "mandates/discriminator_a.md"

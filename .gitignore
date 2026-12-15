@@ -1,0 +1,16 @@
+/gpt.pdf
+/HordeForge_V5_1_Final_Complete_Spec.md
+/.venv/
+__pycache__/
+.pytest_cache/
+.env*
+*.sqlite*
+*.db*
+*.log
+*.mp4
+*.mkv
+*.webm
+/private/
+/configs/*.local.toml
+/evidence/*
+!/evidence/manifest.json
