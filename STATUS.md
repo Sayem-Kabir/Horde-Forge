@@ -10,13 +10,13 @@
 - Next verify visible private P05 room and sandbox support, then run T15 once.
 - Recording, export, same-run evidence and release review pending. No new ref.
 # Phase 4 / F3 complete for local practice | 16 Dec 2026
-- T11-T14 exercised. 64 pytest passed with one deprecation warning. See PHASE4.md.
+- T11-T14 exercised. Full suite recheck passed 74 tests, one deprecation warning.
 - Toy Stage 1 fixture release-4aa8e3aff5956a3a on port 8771. No BAND turns.
 - Private practice commit 1caa2043dd688a1ac72ee19eaa19e127a364c90d
-- Tree ab6f9f6aa49a8db81429deace727bb07ba80dcae matched package and report.
+- Rechecked accepted ref, tree ab6f9f6aa49a8db81429deace727bb07ba80dcae and ZIP contents.
+- Report, ZIP and request log hashes matched PHASE4.md. No Phase 4 blocker.
 - T14 offline build and restart passed 8/8 each. Readiness 6.922 s and 6.422 s.
-- F3 observer crash, stale recovery, refs, ZIP and layout passed. Desktop and mobile
-  screenshots reviewed on the first successful run. No observer overhead claim.
+- Prior F3 run passed crash, stale recovery, refs and layout. Desktop/mobile screenshots reviewed.
 # Phase 3 / F2 complete for H3 practice | 15 Dec 2026
 - T01-T10 exercised locally. 48 pytest passed, one deprecation warning. See PHASE3.md.
 - Verified archived practice check-28e8542e143b6d45. No new BAND or evaluated run.
