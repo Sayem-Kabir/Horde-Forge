@@ -106,3 +106,44 @@ def test_t16_wrong_run(package):
     path.write_text(json.dumps(report))
     trusted["hashes"]["report.json"]=digest(path)
     assert audit(folder,trusted)==["release report"]
+
+
+def test_p06_preflight_rejects_prior_activity(monkeypatch):
+    from tools import preflight_p05 as pre
+    key="11111111-2222-3333-4444-555555555555"
+    roster="me [owner] (User; id=1)\n"+"\n".join(
+        f"me/hf-{name} (Agent; id={i})" for i,name in enumerate(("boss","generator-a","discriminator-a"),2))
+    history=dict(has_more=False,messages=[dict(chat_id=key,message_type="participant")])
+    def band(_,command,*args):
+        return {"list":key+"  "+pre.PREFIX+"06","participants":roster,"messages":json.dumps(history)}[command]
+    monkeypatch.setattr(pre,"band",band)
+    pre.check_room("06")
+    with pytest.raises(ValueError):
+        pre.check_room("05")
+    history["has_more"]=True
+    with pytest.raises(ValueError):
+        pre.check_room("06")
+    history["has_more"]=False
+    history["messages"][0]["message_type"]="text"
+    with pytest.raises(ValueError):
+        pre.check_room("06")
+
+
+def test_p06_relay(tmp_path):
+    import base64, hashlib
+    from tools.practice_transfer import forward
+    sender=tmp_path/"seats/generator_a"
+    receiver=tmp_path/"seats/discriminator_a"
+    for seat in (sender,receiver):
+        seat.mkdir(parents=True)
+    data=b"mock"*1000
+    packet=hashlib.sha256(data).hexdigest().encode()+b"\n"+base64.b64encode(data)
+    for i in (1,2):
+        name=f"p06-candidate-{i}.txt"
+        (sender/name).write_bytes(packet)
+        assert forward(tmp_path,i,"06")
+        assert (receiver/name).read_bytes()==(tmp_path/"practice-06"/name).read_bytes()==packet
+        with pytest.raises(FileExistsError):
+            forward(tmp_path,i,"06")
+    with pytest.raises(ValueError):
+        forward(tmp_path,3,"06")

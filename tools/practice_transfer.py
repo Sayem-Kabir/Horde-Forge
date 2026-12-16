@@ -7,14 +7,15 @@ from pathlib import Path
 import time
 
 
-RUNS = ("01", "02", "03", "04", "05")
+RUNS = ("01", "02", "03", "04", "05", "06")
+TOY = ("05", "06")
 
 
 def forward(root, attempt, run="01"):
     if run not in RUNS or attempt not in (1, 2, 3):
         raise ValueError("Invalid practice reference")
-    if run == "05" and attempt > 2:
-        raise ValueError("P05 repair limit")
+    if run in TOY and attempt > 2:
+        raise ValueError("Toy repair limit")
     sender = root / "seats" / "generator_a"
     receiver = root / "seats" / "discriminator_a"
     prefix = "" if run == "01" else f"p{run}-"
@@ -27,7 +28,7 @@ def forward(root, attempt, run="01"):
         return False
     if not source.is_file() or source.is_symlink() or source.stat().st_nlink != 1:
         raise ValueError("Invalid packet file")
-    maximum = 24000 if run == "05" else 3200
+    maximum = 24000 if run in TOY else 3200
     with source.open("rb") as stream:
         packet = stream.read(maximum + 201)
     if len(packet) > maximum + 200:
@@ -52,9 +53,11 @@ if __name__ == "__main__":
     parser.add_argument("--run", choices=RUNS, default="01")
     run = parser.parse_args().run
     stop_file = "transfer.stop" if run == "01" else f"transfer-{run}.stop"
-    root = Path(os.environ["LOCALAPPDATA"]) / "HordeForge" / ("phase5" if run == "05" else "phase0")
+    root = Path(os.environ["LOCALAPPDATA"]) / "HordeForge" / ("phase5" if run in TOY else "phase0")
+    if run == "06":
+        root /= "p06"
     deadline = time.monotonic() + 1800
-    for attempt in range(1, 3 if run == "05" else 4):
+    for attempt in range(1, 3 if run in TOY else 4):
         while time.monotonic() < deadline:
             if (root / stop_file).exists():
                 raise SystemExit(0)

@@ -1,6 +1,41 @@
 # Phase 5 | H3 rehearsal
 
-## Current state
+## P05 outcome and P06 preparation | 16 December 2026
+
+P05 is closed. Do not retry its kickoff. The owner sent one task. Boss assigned
+it and Generator sent a review request and an extra status message. The checker
+reported a usage limit at 10:58 CET with a suggested retry at 14:57. No independent
+result, repair, second packet or accepted service exists. T15 remains incomplete.
+
+The native full export and the separate CLI download matched on all 37 IDs
+including four text messages. The private phase5 recording decoded with FFmpeg
+at 1510x814 for 923.8 seconds. This does not certify continuous visible coverage.
+The first packet matched both seats, the review digest and original scaffold.
+Keep the CLI download private because it also contains tool events.
+
+    room.json       c236cd500eaa22560bc1b294cd07ba654150f74b2aba5de50963046a3b7ddf68
+    recording.mkv   1398e568bfae0f754163e8682324e67822b5d30d7bffabb3ae9b084c4474c23e
+    candidate ZIP   d743cda5df8ce4a576c7aa2d5e5b5d68695252b895c46ed2d42b20c9eedfc048
+
+One P06 rehearsal authorized. No kickoff sent. The private phase5/p06 directory
+has fresh inputs and kickoff text. The three dedicated templates now point there.
+BAND desktop showed the new room and four participants. The CLI confirmed
+participant events only. Scope, access, templates and scaffold passed. Sandbox
+diagnostics passed once then exceeded five seconds repeatedly. 76 pytest passed
+with one TestClient warning, including synthetic relay and room freshness tests.
+
+After confirming account capacity, run the following preflight again.
+
+    uv run python tools/preflight_p05.py --run 06
+
+Verify fresh isolated sessions for all three agents, the empty room visually
+and readable BAND-only capture before spending the single kickoff. Use
+`uv run python tools/practice_transfer.py --run 06` with that capture.
+Keep recording, kickoff claim, native full export and both packets under
+phase5/p06. Follow steps 4 and 5 below for P06. Reconcile all handoffs and
+test that exact successor before the T16 package audit and F4 review.
+
+## Historical P05 preparation before kickoff
 
 One private P05 rehearsal was authorized. The three dedicated practice templates
 point at fresh directories under %LOCALAPPDATA%/HordeForge/phase5/seats. P04
@@ -8,7 +43,7 @@ is preserved. The private kickoff file has not been posted. Never resend on an
 uncertain receipt. Do not mix P04 footage with P05, or the Phase 4 Toy ZIP with
 a product created by the seats.
 
-## Before the single kickoff
+## Historical P05 procedure
 
 1. Run uv run python tools/preflight_p05.py. Confirm the room ID from the human room list and inspect participants and
    message history. Require the owner and the three intended agents only.
@@ -43,7 +78,7 @@ a product created by the seats.
 The fresh T15 gate, native evidence, package reconciliation and public review
 are outstanding. There is no evaluated run or submission.
 
-## 16 December follow-up
+## Earlier checks before P05
 
 The local room list still ends at Practice 04. No new room, recording or agent
 turn was created. Docker Sandboxes v0.56.0 returned HTTP 200 on diagnostics in

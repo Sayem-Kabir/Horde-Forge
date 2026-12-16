@@ -1,4 +1,5 @@
-"""Read-only preflight for P05. No agent, message, workspace or recording changes."""
+"""Read-only preflight for P05 or P06. No agent, message, workspace or recording changes."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -10,30 +11,31 @@ from hordeforge.kernel import verify
 
 LOCAL=Path(os.environ["LOCALAPPDATA"])
 ROOT=LOCAL/"HordeForge"
-P05=ROOT/"phase5"
 BAND=LOCAL/"Band/band.exe"
 ROLES=("boss","generator_a","discriminator_a")
-NAME="HordeForge H3 - Private Practice 05"
+PREFIX="HordeForge H3 - Private Practice "
+NAME=PREFIX+"05"
 
 
 def band(*args):
     return subprocess.check_output([BAND,*args],text=True,encoding="utf-8",timeout=30)
 
 
-def room_id(listing):
+def room_id(listing, run="05"):
     matches=[]
     for line in listing.splitlines():
         match=re.fullmatch(r"([0-9a-f-]{36})\s+(.+)",line.strip())
-        if match and match[2].strip()==NAME:
+        if match and match[2].strip()==PREFIX+run:
             matches.append(match[1])
     if len(matches)!=1:
-        raise ValueError(f"Expected one P05 owner room, found {len(matches)}")
+        raise ValueError(f"Expected one P{run} owner room, found {len(matches)}")
     return matches[0]
 
 
-def check_seats():
+def check_seats(run="05"):
+    phase = "phase5/p06" if run=="06" else "phase5"
     verify(ROOT/"phase1/official")
-    subprocess.run([sys.executable,"tools/check_h3.py","--phase","phase5"],check=True)
+    subprocess.run([sys.executable,"tools/check_h3.py","--phase",phase],check=True)
     for role in ROLES:
         session="hf-practice-"+role
         access=band("agent","access","show","--session",session)
@@ -41,7 +43,7 @@ def check_seats():
                     "integrations","manage_agent_runtimes","credentials","sharing"):
             if not re.search("^"+key+r": off\b",access,re.M):
                 raise ValueError("Unexpected grant on "+role)
-        seat=P05/"seats"/role
+        seat=ROOT/phase/"seats"/role
         expected={"job.md","AGENTS.md","practice_editor.py"}
         if role!="boss":
             expected.add("packet.py")
@@ -58,13 +60,16 @@ def check_seats():
     print("PASS seat scope, access and organizer scaffold")
 
 
-def check_room():
-    room=room_id(band("room","list"))
+def check_room(run="05"):
+    room=room_id(band("room","list"),run)
     rows=band("room","participants",room).splitlines()
     agents={line.split()[0].split("/")[-1] for line in rows if "(Agent;" in line}
     if (len(rows)!=4 or agents!={"hf-boss","hf-generator-a","hf-discriminator-a"} or
         sum("[owner]" in line and "(User;" in line for line in rows)!=1):
-        raise ValueError("Unexpected P05 roster")
+        raise ValueError("Unexpected practice roster")
+    history=json.loads(band("room","messages",room,"--json"))
+    if history["has_more"] or any(m["message_type"]!="participant" or m["chat_id"]!=room for m in history["messages"]):
+        raise ValueError("Room is not fresh")
     print("PASS room and roles. Verify identities, empty transcript and footage before posting.")
 
 
@@ -77,10 +82,16 @@ def check_sandbox():
 
 
 if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--run", choices=("05","06"), default="05")
+    run=parser.parse_args().run
     failed=False
     for check in (check_seats,check_room,check_sandbox):
         try:
-            check()
+            if check is check_sandbox:
+                check()
+            else:
+                check(run)
         except (ValueError,OSError,subprocess.SubprocessError) as error:
             failed=True
             print("BLOCKED",check.__name__,str(error)[:150])

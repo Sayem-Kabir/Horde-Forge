@@ -28,7 +28,7 @@ def verify(role, template, phase="phase0"):
         raise ValueError(f"{role}: unexpected task tool configuration")
     files = {"AGENTS.md": ROOT / "mandates" / f"{role}.md",
              "practice_editor.py": ROOT / "examples/practice_editor.py"}
-    if phase == "phase5":
+    if phase in ("phase5","phase5/p06"):
         files["job.md"] = LOCAL / "HordeForge/phase1/official/challenges/toy/spec/stage-1.md"
         if role != "boss":
             files["packet.py"] = ROOT / "examples/toy_packet.py"
@@ -45,7 +45,7 @@ def verify(role, template, phase="phase0"):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--phase",choices=["phase0","phase5"],default="phase0")
+    parser.add_argument("--phase",choices=["phase0","phase5","phase5/p06"],default="phase0")
     args = parser.parse_args()
     for role in ("boss", "generator_a", "discriminator_a"):
         output = subprocess.check_output(

@@ -1,14 +1,13 @@
-# Phase 5 / F4 local checks passed, live rehearsal blocked | 16 Dec 2026
-- One P05 authorized. Seat scopes and original scaffold verified. No kickoff sent.
-- BAND lists only rooms 01-04. Desktop target hidden. Sandbox diagnostics take
-  about 5.2s against a 5s deadline even after the idle sandbox daemon restart.
-- 74 pytest passed, one deprecation warning. T16 cases are synthetic.
-- P04 desktop/mobile replay reviewed. Local fixture passed 8 API checks with the
-  original organizer recipe. These are separate exercises, not P05 evidence.
-- MOCK U09 delivered all 6000 events in order, P95 next frame 735 ms, 64.41 MiB
-  peak sampled RSS. U10 fixture verified. See PHASE5.md for scope and gaps.
-- Next verify visible private P05 room and sandbox support, then run T15 once.
-- Recording, export, same-run evidence and release review pending. No new ref.
+# Phase 5 / F4 | P05 incomplete, P06 staged | 16 Dec 2026
+- P05 used its kickoff. Checker hit usage limit before review. No repair or accepted ref.
+- Verified native full export against 37 CLI IDs, scaffold and both packet copies.
+- Recording decoded (923.8 s). No content certification. Evidence stays private.
+- One P06 authorized, no kickoff sent. Fresh workspace, roster and history passed.
+- BAND sandbox support intermittent, latest checks timed out at 5 s. See PHASE5.md.
+- 76 pytest passed, one deprecation warning. T16 and P06 relay checks synthetic.
+- Prior MOCK U09 delivered 6000 events, P95 735 ms. U10 fixture only.
+- After reported 14:57 retry time verify quota, sandbox and fresh sessions before T15.
+- Record P06, export, test and audit same-run package. Live F4 review pending.
 # Phase 4 / F3 complete for local practice | 16 Dec 2026
 - T11-T14 exercised. Full suite recheck passed 74 tests, one deprecation warning.
 - Toy Stage 1 fixture release-4aa8e3aff5956a3a on port 8771. No BAND turns.
