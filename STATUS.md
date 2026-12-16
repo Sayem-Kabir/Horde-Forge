@@ -1,14 +1,14 @@
-# Phase 5 / F4 | P05 incomplete, P06 staged | 16 Dec 2026
-- P05 used its kickoff. Checker hit usage limit before review. No repair or accepted ref.
-- Verified native full export against 37 CLI IDs, scaffold and both packet copies.
-- Recording decoded (923.8 s). No content certification. Evidence stays private.
-- One P06 authorized, no kickoff sent. Fresh workspace, roster and history passed.
-- BAND sandbox support intermittent, latest checks timed out at 5 s. See PHASE5.md.
-- 77 pytest passed, one deprecation warning. T16, relay and packet checks synthetic.
-- Prior MOCK U09 delivered 6000 events, P95 735 ms. U10 fixture only.
-- Host quota available. Checker retry suggested 14:57 CET. Latest preflight failed sandbox.
-- Verify sandbox and checker access before T15. Docker 29.1.3 and seat policies checked.
-- Record P06, export, test and audit same-run package. Live F4 review pending.
+# Phase 5 / F4 | P07 private rehearsal complete | 16 Dec 2026
+- T15 one live kickoff, six handoffs, one repair, no steering. P05/P06 quota failures preserved.
+- Room UNRESOLVED (socket denied). Independent Docker confirmed baseline 501s and
+  repaired service 8/8 twice, startup 6.687 / 6.875 s. No accepted Git ref or evaluated run.
+- Tested ZIP ab7262534f636ecb79b8bd93e09592e42328775155f50db49d85621750e1b3bc
+- T16 all three altered copies rejected. Native 74 IDs matched. 313.934 s video decoded.
+- 80 pytest passed, one deprecation warning. U01-U10 scope and gaps in PHASE5.md.
+- P07 replay-3b51d1d2391b903e desktop/mobile screenshots reviewed. P04 replay passed.
+- P07 replay P95 snapshot 26.96 ms, 54.49 MiB. Prior MOCK U09 6000 events, P95 735 ms.
+- Live lag unknown. Keep evidence private. No publication or submission.
+- Next Phase 6 H3 freeze review. Keep socket tests in isolated verifier. No new dispatch.
 # Phase 4 / F3 complete for local practice | 16 Dec 2026
 - T11-T14 exercised. Full suite recheck passed 74 tests, one deprecation warning.
 - Toy Stage 1 fixture release-4aa8e3aff5956a3a on port 8771. No BAND turns.

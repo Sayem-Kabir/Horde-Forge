@@ -1,6 +1,79 @@
 # Phase 5 | H3 rehearsal
 
-## P05 outcome and P06 preparation | 16 December 2026
+## P07 private practice checkpoint | 16 December 2026
+
+T15 routing and repair completed. The checker and Boss reported UNRESOLVED.
+The independent offline service check passed. The original checker acceptance
+path still requires PASS. No accepted Git revision, official run or submission.
+Use the private archive under %LOCALAPPDATA%/HordeForge/phase5/p07.
+All three practice kickoffs have been spent. Do not replay a kickoff.
+
+### Evidence and verification
+
+- After refreshing Docker-managed OAuth, a separate read-only Codex probe
+  returned READY on the configured model. BAND's five-second diagnostic still
+  timed out. Actual isolated starts succeeded for all three dedicated seats.
+- A single owner message at 13:21:06 CET began the unscored Toy Stage 1 task.
+  Boss assigned it, Generator froze the scaffold, Checker requested a repair,
+  Generator sent a successor, Checker reported unresolved and Boss returned
+  the result at 13:25:36. No steering or repeated dispatch. Both archived
+  packets matched the generator and checker copies. Only app.py changed.
+- The checker identified missing routes, then verified the successor in memory
+  including 128 concurrent increments. Its sandbox denied socket creation
+  (errno 1). Do not relax seat isolation or describe this as a checker PASS.
+- On the first independent baseline probe a two-second startup wait was too
+  short. After a longer wait the isolated baseline returned 200 for health
+  and 501 for GET /counter and POST /counter/increment. See baseline.json.
+- The pinned offline builder tested the exact four files from the successor.
+  On PORT 8123 the official suite passed 8/8 after 6.687 s readiness.
+  A clean restart at default 8080 passed 8/8 after 6.875 s. The separate
+  probe checked initial zero and increment from 1000000 to 1000001 on both.
+  This resolves service behavior outside the room without changing its verdict.
+- The downloaded native full export matched all 74 CLI IDs and all seven text
+  bodies. The private 1510x814 H.264 recording decoded for 313.934 seconds.
+  Reviewed the empty room, 12 sampled frames and the final result. Raw footage
+  shows identities and the export contains tool events. Neither is cleared for
+  public sharing. Keep operator hashes separate from any distributable files.
+- T16 rejected temporary copies missing the video, filtering participants, or
+  changing app.py in the ZIP. Even with refreshed copy hashes the semantic
+  checks caught filtering and tree drift. The untouched package passed again.
+- 80 tests passed with one Starlette TestClient deprecation warning. The
+  unresolved trace has its own test. It cannot satisfy strict PASS acceptance.
+
+### Private SHA-256 references
+
+    baseline ZIP   2e13561a6d6d0f28c5b08eb16948471dd141acdbeec312c364922c5a165e5c2b
+    service.zip    ab7262534f636ecb79b8bd93e09592e42328775155f50db49d85621750e1b3bc
+    source digest  6456baf400fffe080caeb02cdc5bac9eca9ab87e9cc81e35338832ea01b16cef
+    report.json    e6b117d3839693e8c1bdd231dca88b425cb01586b193bb06f48c2c3cb2618c0b
+    room.json      c34bd620ecedbb4ec590c7fba1e6f43423ec13671bd73b7227f09ed208979dc9
+    recording.mkv  73c5af030dabb5701e30be9bb58d934048c7bad5b97ed7f23390797f989bab98
+
+### F4 rehearsal
+
+The P07 projection binds the full export and the independent report. Reviewed
+repair and unresolved inspector screenshots at 1440x900 and 390x900. Corrected
+an inherited P04 heading and reran both sizes. All six event references and
+both packet digests matched, with no steering controls or console errors.
+The replay keeps the unresolved seat result separate from the offline pass.
+The earlier P04 import and both P04 walkthrough sizes still passed.
+
+P07 archived replay measured 26.96 ms P95 across 40 snapshots, 1432 bytes,
+0.3 percent idle CPU over five seconds and 54.49 MiB sampled RSS including
+the server child. No real-time agent lag or live overhead claim. U09 synthetic
+and P04 deterministic measurements below are separate. U01-U10 gaps remain
+documented. No H6 comparison. Next review the H3 freeze in Phase 6.
+
+    uv run --offline --with psutil python -m tools.check_walkthrough --p07
+    uv run hf observe --run-id replay-3b51d1d2391b903e --port 8785
+
+## P06 outcome
+
+P06 stopped on the Boss subscription limit before assignment. Its private
+105-second recording decoded, and all ten native IDs matched the CLI. No
+candidate or accepted service. P06 and P05 are separate from P07.
+
+## P05 outcome | 16 December 2026
 
 P05 is closed. Do not retry its kickoff. The owner sent one task. Boss assigned
 it and Generator sent a review request and an extra status message. The checker
@@ -16,24 +89,6 @@ Keep the CLI download private because it also contains tool events.
     room.json       c236cd500eaa22560bc1b294cd07ba654150f74b2aba5de50963046a3b7ddf68
     recording.mkv   1398e568bfae0f754163e8682324e67822b5d30d7bffabb3ae9b084c4474c23e
     candidate ZIP   d743cda5df8ce4a576c7aa2d5e5b5d68695252b895c46ed2d42b20c9eedfc048
-
-One P06 rehearsal authorized. No kickoff sent. The private phase5/p06 directory
-has fresh inputs and kickoff text. The three dedicated templates now point there.
-BAND desktop showed the new room and four participants. The CLI confirmed
-participant events only. Scope, access, templates and scaffold passed. Sandbox
-diagnostics passed once then exceeded five seconds repeatedly. 76 pytest passed
-with one TestClient warning, including synthetic relay and room freshness tests.
-
-After confirming account capacity, run the following preflight again.
-
-    uv run python tools/preflight_p05.py --run 06
-
-Verify fresh isolated sessions for all three agents, the empty room visually
-and readable BAND-only capture before spending the single kickoff. Use
-`uv run python tools/practice_transfer.py --run 06` with that capture.
-Keep recording, kickoff claim, native full export and both packets under
-phase5/p06. Follow steps 4 and 5 below for P06. Reconcile all handoffs and
-test that exact successor before the T16 package audit and F4 review.
 
 ## Historical P05 preparation before kickoff
 
@@ -75,8 +130,7 @@ a product created by the seats.
   Desktop screenshot reviewed. Compressed static assets measured 7543 bytes.
 
 
-The fresh T15 gate, native evidence, package reconciliation and public review
-are outstanding. There is no evaluated run or submission.
+These early local checks preceded P07. There is no evaluated run or submission.
 
 ## Earlier checks before P05
 
@@ -107,7 +161,7 @@ before sending. Do not substitute any captured P04 evidence for P05.
 | Scenario | Evidence and scope |
 |---|---|
 | U01 | Empty, mock, unavailable, practice replay and unscored release labels checked. No evaluated fixture or new live BAND room. |
-| U02 | P04 archive seat roles, native message IDs and digests matched. P05 pending. |
+| U02 | P04 archive seat roles, native message IDs and digests matched. P07 verified separately above. |
 | U03 | Local check replay recovered duplicate, gap, wrong-run and version events. Expired live history still unverified. |
 | U04 | Wrong-run updates rejected. Stale and reconnect tested. The observer is bound to one run at startup. |
 | U05 | Unknown usage, ledger arithmetic and injected invalid, failed, unresolved and infrastructure cases checked. No H6 comparison. |
@@ -119,7 +173,7 @@ before sending. Do not substitute any captured P04 evidence for P05.
 
 ## Private demo order
 
-1. Show the P05 job and authorized workspace inventory only once the room exists.
+1. Show the P07 practice job and authorized workspace inventory privately.
 2. Follow the actual Boss assignment, the original scaffold digest, its checker
    observation and the repaired successor in the same room.
 3. Demonstrate a clean start, shared increment and reset boundary on that exact
