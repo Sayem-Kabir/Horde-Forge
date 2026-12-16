@@ -49,3 +49,36 @@ def audit(folder, trusted):
     except (ValueError,TypeError,KeyError,OSError,BadZipFile,RuntimeError):
         errors.append("unreadable evidence")
     return errors
+
+
+def handoffs(export, room, roster, kickoff, candidates):
+    """Match the native full export with independently captured operator inputs."""
+    if (export["scope"]!="full" or export["room"]["id"]!=room
+            or export["filters"]["participants"]
+            or set(export["filters"]["types"])!={"text","error","system"}):
+        raise ValueError("Wrong room or filtered transcript")
+    rows=[m for m in export["messages"] if m["messageType"]=="text"]
+    if len(rows)!=7 or len({m["id"] for m in rows})!=7:
+        raise ValueError("Expected one kickoff and six unique H3 handoffs")
+    owner,boss,maker,checker=(roster[k] for k in ("owner","boss","generator_a","discriminator_a"))
+    if len({owner,boss,maker,checker})!=4:
+        raise ValueError("Non-independent roster")
+    chain=[owner,boss,maker,checker,maker,checker,boss,owner]
+    first,second=candidates
+    if first==second or any(len(d)!=64 or any(c not in "0123456789abcdef" for c in d)
+                            for d in candidates):
+        raise ValueError("Unchanged or malformed candidate")
+    actions=("", "ASSIGN", "REVIEW", "REPAIR", "REVIEW", "PASS", "RESULT")
+    for i,(r,action,ref) in enumerate(zip(rows,actions,(None,None,first,first,second,second,second),strict=True)):
+        prefix=f"@[[{chain[i+1]}]] "
+        body=r["content"].strip()
+        if r["senderId"]!=chain[i] or not body.startswith(prefix):
+            raise ValueError("Unexpected sender or recipient")
+        body=body[len(prefix):]
+        if i==0 and body.split()!=kickoff.split():
+            raise ValueError("Kickoff drift")
+        if action and not body.upper().startswith(action):
+            raise ValueError("Unexpected handoff type")
+        if ref and ref not in body:
+            raise ValueError("Candidate mismatch")
+    return [r["id"] for r in rows]

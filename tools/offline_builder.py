@@ -23,9 +23,19 @@ def put(tar, name, data):
     tar.addfile(entry, io.BytesIO(data))
 
 
+SCAFFOLD = "91ed51d329a65853ed574bb55b09d9d20ec3eac07309b7a4c9612fae9739ab4d"
+
+
+def recipe(data):
+    if sha(data)==SCAFFOLD:
+        return "scaffold"
+    if data.decode().splitlines()==RECIPE:
+        return "fixture"
+    raise ValueError("Unapproved build recipe")
+
+
 def build():
-    if Path("/src/Dockerfile").read_text().splitlines() != RECIPE:
-        raise ValueError("Unapproved build recipe")
+    mode = recipe(Path("/src/Dockerfile").read_bytes())
     with tarfile.open("/base.tar") as base, tarfile.open(fileobj=sys.stdout.buffer,mode="w|") as out:
         manifest, = json.load(base.extractfile("manifest.json"))
         raw = base.extractfile(manifest["Config"]).read()
@@ -41,13 +51,22 @@ def build():
             put(out,layers[-1],layer)
         buffer = io.BytesIO()
         with tarfile.open(fileobj=buffer,mode="w") as layer:
-            put(layer,"app.py",Path("/src/app.py").read_bytes())
+            if mode=="scaffold":
+                for filename in ("app.py","passwords.py"):
+                    put(layer,"app/"+filename,(Path("/src")/filename).read_bytes())
+            else:
+                put(layer,"app.py",Path("/src/app.py").read_bytes())
         payload = buffer.getvalue()
         layers.append(sha(payload)+"/layer.tar")
         put(out,layers[-1],payload)
-        config["config"].update(Cmd=["python","-IB","/app.py"],User="65534:65534")
+        if mode=="scaffold":
+            config["config"].update(Cmd=["python","-u","app.py"],WorkingDir="/app",
+                                    ExposedPorts={"8080/tcp":{}})
+            config["config"]["Env"].append("PORT=8080")
+        else:
+            config["config"].update(Cmd=["python","-IB","/app.py"],User="65534:65534")
         config["rootfs"]["diff_ids"].append("sha256:"+sha(payload))
-        config["history"].append({"created_by":"COPY app.py /app.py"})
+        config["history"].append({"created_by":"COPY app.py passwords.py ./" if mode=="scaffold" else "COPY app.py /app.py"})
         encoded = json.dumps(config,sort_keys=True).encode()
         key = sha(encoded)+".json"
         put(out,key,encoded)

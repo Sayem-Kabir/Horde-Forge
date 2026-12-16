@@ -1,10 +1,14 @@
-# Phase 5 / F4 in progress | 16 Dec 2026
-- One private P05 authorized. Dedicated seat templates switched to fresh phase5/seats.
-- H3 config and local four-file transfer passed. No kickoff, recording or new agent turns.
-- 69 pytest passed including T16 mock negative checks. One TestClient warning.
-- F4 practice fixture U10 and layout passed, 7482 compressed bytes. Desktop reviewed.
-- T15 pending. Need visible owner room 05 and verified roster before sending once.
-- No new accepted ref. See PHASE5.md. U09 measurement and evidence review pending.
+# Phase 5 / F4 local checks passed, live rehearsal blocked | 16 Dec 2026
+- One P05 authorized. Seat scopes and original scaffold verified. No kickoff sent.
+- BAND lists only rooms 01-04. Desktop target hidden. Sandbox diagnostics take
+  about 5.2s against a 5s deadline even after the idle sandbox daemon restart.
+- 74 pytest passed, one deprecation warning. T16 cases are synthetic.
+- P04 desktop/mobile replay reviewed. Local fixture passed 8 API checks with the
+  original organizer recipe. These are separate exercises, not P05 evidence.
+- MOCK U09 delivered all 6000 events in order, P95 next frame 735 ms, 64.41 MiB
+  peak sampled RSS. U10 fixture verified. See PHASE5.md for scope and gaps.
+- Next verify visible private P05 room and sandbox support, then run T15 once.
+- Recording, export, same-run evidence and release review pending. No new ref.
 # Phase 4 / F3 complete for local practice | 16 Dec 2026
 - T11-T14 exercised. 64 pytest passed with one deprecation warning. See PHASE4.md.
 - Toy Stage 1 fixture release-4aa8e3aff5956a3a on port 8771. No BAND turns.

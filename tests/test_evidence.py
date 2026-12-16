@@ -52,3 +52,57 @@ def test_t16_room(package,change):
     path.write_text(json.dumps(room))
     trusted["hashes"]["room.json"]=digest(path)
     assert audit(folder,trusted)
+
+
+def test_mock_handoffs():
+    from hordeforge.evidence import handoffs
+    roster=dict(owner="o",boss="b",generator_a="g",discriminator_a="d")
+    a,b="a"*64,"b"*64
+    route="obgdgdbo"
+    actions=["kickoff","ASSIGN","REVIEW "+a,"REPAIR "+a,"REVIEW "+b,"PASS "+b,"RESULT "+b]
+    messages=[dict(messageType="text",id=str(i),senderId=route[i],
+                   content=f"@[[{route[i+1]}]] {text}") for i,text in enumerate(actions)]
+    data=dict(room=dict(id="mock"),scope="full",messages=messages,
+              filters=dict(participants=[],types=["error","text","system"]))
+    assert len(handoffs(data,"mock",roster,"kickoff",[a,b]))==7
+    messages[5]["content"]="@[[b]] PASS "+a
+    with pytest.raises(ValueError,match="Candidate"):
+        handoffs(data,"mock",roster,"kickoff",[a,b])
+    messages[5]["senderId"]="g"
+    with pytest.raises(ValueError,match="sender"):
+        handoffs(data,"mock",roster,"kickoff",[a,b])
+
+
+def test_build_recipe_restriction():
+    from tools.offline_builder import recipe
+    from pathlib import Path
+    fixture=Path("examples/toy-stage1/Dockerfile").read_bytes()
+    assert recipe(fixture)=="fixture"
+    with pytest.raises(ValueError):
+        recipe(fixture+b"\nRUN unexpected")
+
+
+def test_owner_room_requires_unique_match():
+    from tools.preflight_p05 import room_id,NAME
+    key="11111111-2222-3333-4444-555555555555"
+    match=key+"  "+NAME
+    assert room_id(match)==key
+    for invalid in ("",match+" copy",match+"\n"+match,match.replace("05","04")):
+        with pytest.raises(ValueError):
+            room_id(invalid)
+
+
+def test_t16_replaced_video(package):
+    folder,trusted=package
+    (folder/"recording.mkv").write_bytes(b"other run")
+    assert audit(folder,trusted)==["recording.mkv"]
+
+
+def test_t16_wrong_run(package):
+    folder,trusted=package
+    path=folder/"report.json"
+    report=json.loads(path.read_bytes())
+    report["run"]="other"
+    path.write_text(json.dumps(report))
+    trusted["hashes"]["report.json"]=digest(path)
+    assert audit(folder,trusted)==["release report"]

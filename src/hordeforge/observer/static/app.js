@@ -182,16 +182,18 @@ function follow(initial){
   lab.id='lab'
   el('#floor').before(panel,lab)
   lab.hidden=true
-  el('#mode').textContent='PRACTICE CHECK'
+  el('#mode').textContent=initial.fixture?'MOCK':'PRACTICE CHECK'
   el('#run').textContent=initial.run
   el('footer').firstChild.textContent='Read only / Local verification '
-  el('#floor h2').textContent='BAND history / P04'
+  el('#floor h2').textContent=initial.fixture?'Synthetic activity':'BAND history / P04'
+  if(initial.fixture)el('h1').textContent='Observer load test'
   let seq=0, stream, retry, last=0, delay=500, stopped=false, generation=0
   function apply(s){
     if(s.run!==initial.run || s.v!==1 || s.mode!=='check' || s.digest!==initial.digest ||
        !Number.isInteger(s.as_of_seq) || s.as_of_seq<seq)throw Error()
     if(s.budget)drawLab(lab,s)
     seq=s.as_of_seq
+    panel.dataset.sequence=String(seq)
     status.textContent=s.status==='Evidence returned'?'Independent check passed':s.status
     detail.textContent=s.report?'Report SHA-256 '+s.report:
       s.status==='Blocked'?'Verification stopped. No passing report.':'Stage 1 / Offline verification of the archived patch'
