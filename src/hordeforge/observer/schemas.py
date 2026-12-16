@@ -68,3 +68,19 @@ class Check(Replay):
     report: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     job: str = Field(pattern=r"^[a-f0-9]{64}$")
     kickoff: str = Field(pattern=r"^[a-f0-9-]{36}$")
+
+class Release(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    run: str = Field(pattern=r"^release-[0-9a-f]{16}$")
+    mode: Literal["release"] = "release"
+    v: Literal[1] = 1
+    seq: int = Field(ge=1,le=10)
+    utc: AwareDatetime
+    state: Literal["Prepared","Testing integration","Rebuilding","Checking package","Ready","Blocked"]
+    revision: str | None = Field(default=None,pattern=r"^[a-f0-9]{40}$")
+    tree: str | None = Field(default=None,pattern=r"^[a-f0-9]{40}$")
+    report: str | None = Field(default=None,pattern=r"^[a-f0-9]{64}$")
+    package: str | None = Field(default=None,pattern=r"^[a-f0-9]{64}$")
+    evidence: str | None = Field(default=None,pattern=r"^[a-f0-9]{64}$")
+    checks: list[int] = Field(default_factory=list,max_length=2)
+    recovery: Literal["Pending","Reconciled","Blocked"] = "Pending"

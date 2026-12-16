@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .schemas import RUN, Snapshot, Replay, Check
+from .schemas import RUN, Snapshot, Replay, Check, Release
 
 STATIC = Path(__file__).parent / "static"
 
@@ -16,6 +16,9 @@ STATIC = Path(__file__).parent / "static"
 def create_app(public, run):
     pattern = r"^replay-[0-9a-f]{16}$" if run and run.startswith("replay-") else RUN
     checking = bool(run and run.startswith("check-"))
+    releasing = bool(run and run.startswith("release-"))
+    if releasing:
+        pattern = r"^release-[0-9a-f]{16}$"
     if checking:
         pattern = r"^check-[a-f0-9]{16}$"
     if run is not None and not re.fullmatch(pattern, run):
@@ -66,6 +69,16 @@ def create_app(public, run):
 
     @app.get("/api/v1/runs/{key}/snapshot")
     def snapshot(key: str):
+        if releasing:
+            if key != run:
+                raise HTTPException(404, "Unknown release")
+            try:
+                view = Release.model_validate_json((public/(run+".json")).read_bytes())
+                if view.run==run:
+                    return view
+            except (ValueError,OSError):
+                pass
+            raise HTTPException(503,"Unavailable")
         return read(key)[0]
 
     slots = asyncio.Semaphore(3)

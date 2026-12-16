@@ -1,9 +1,12 @@
-# Phase 4 / F3 in progress | 15 Dec 2026
-- T11-T13 local Git exercises passed. 56 pytest passed with one warning.
-- tools/check_integration.py verified P04 in private integration-8b19e0e3a7e2833f.
-- Deliberate regression INCOMPLETE. Practice revision 1a1d7a00980ae7c8ba0f15ace67b9b6420a96684 preserved.
-- No accepted service revision or new BAND dispatch. See PHASE4.md.
-- Next connect controller authority, test isolated offline release T14 and implement F3.
+# Phase 4 / F3 complete for local practice | 16 Dec 2026
+- T11-T14 exercised. 64 pytest passed with one deprecation warning. See PHASE4.md.
+- Toy Stage 1 fixture release-4aa8e3aff5956a3a on port 8771. No BAND turns.
+- Private practice commit 1caa2043dd688a1ac72ee19eaa19e127a364c90d
+- Tree ab6f9f6aa49a8db81429deace727bb07ba80dcae matched package and report.
+- T14 offline build and restart passed 8/8 each. Readiness 6.922 s and 6.422 s.
+- F3 observer crash, stale recovery, refs, ZIP and layout passed. Desktop and mobile
+  screenshots reviewed on the first successful run. No observer overhead claim.
+- Next Phase 5 clean H3 rehearsal and evidence checks. No judged service or submission.
 # Phase 3 / F2 complete for H3 practice | 15 Dec 2026
 - T01-T10 exercised locally. 48 pytest passed, one deprecation warning. See PHASE3.md.
 - Verified archived practice check-28e8542e143b6d45. No new BAND or evaluated run.

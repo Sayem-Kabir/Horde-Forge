@@ -31,3 +31,9 @@ hr{border:0;border-top:1px solid var(--line)}#digest{color:var(--accent)}
 @media(max-width:799px){.layout{display:block}nav{display:flex;flex-wrap:wrap;padding:6px}nav p,nav small,header span{display:none}main,.floor{padding:16px}.nodes{grid-template-columns:1fr;gap:8px;margin-bottom:16px}button{padding:10px}button span{float:right;margin:4px}aside,aside:target{display:block;position:static;width:auto}header{padding:8px;gap:6px}h1{font-size:21px}}
 @media(min-width:800px) and (max-width:1199px){aside.open{display:block;position:fixed;inset:0 0 0 auto;width:320px;overflow:auto;border-left:2px solid var(--accent)}} @media(min-width:1200px){aside button{display:none}}
 .event code{width:100%}aside code{display:block;margin-bottom:16px}#events button{margin:12px}
+.release section code{display:block;color:var(--accent);margin:0 16px 18px}
+.release section p{margin:14px 0 6px}
+.release #release-state{font-size:22px;font-weight:600;color:var(--accent)}
+.release #suite{margin-bottom:20px;white-space:pre-wrap}
+.release.stale #release-state,.release.stale #freshness{color:var(--warn)}
+@media(max-width:1199px){.release aside{display:block;position:static;grid-column:1/-1;width:auto}}

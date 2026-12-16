@@ -133,3 +133,28 @@ class Controller(Budget):
             row = db.execute("""SELECT verdict FROM reviews WHERE ref=? AND state='done'
                               AND scope=(SELECT scope FROM current)""",(ref,)).fetchone()
             return row[0] if row else None
+
+    def authorized(self, scope, epoch, candidate, verified=False):
+        with self.write() as db:
+            return bool(db.execute("""SELECT 1 FROM reviews WHERE epoch=? AND scope=?
+                AND scope=(SELECT scope FROM current) AND candidate=? AND expires>?
+                AND ((state='active' AND ?=0) OR (state='done' AND verdict='VERIFIED'))""",
+                (epoch,scope,candidate,self.clock(),int(verified))).fetchone())
+
+    def remaining_repairs(self, scope):
+        with self.write() as db:
+            return int(bool(db.execute("""SELECT 1 FROM reviews WHERE task='repair'
+                AND scope=? AND scope=(SELECT scope FROM current) AND state='reserved'""",
+                (scope,)).fetchone()))
+
+    def release_hold(self, scope, epoch):
+        with self.write() as db:
+            if not db.execute("""SELECT 1 FROM reviews WHERE epoch=? AND scope=?
+                    AND scope=(SELECT scope FROM current) AND state='done' AND verdict='VERIFIED'""",
+                    (epoch,scope)).fetchone():
+                raise ValueError("No current verification")
+            db.execute("UPDATE debits SET used=0,state='cancelled' WHERE ref IN (SELECT ref FROM reviews WHERE scope=? AND state='reserved')",(scope,))
+            db.execute("UPDATE reviews SET state='retired' WHERE scope=? AND state='reserved'",(scope,))
+            if not db.execute("UPDATE limits SET hold=hold-1 WHERE id=1 AND hold>=1").rowcount:
+                raise ValueError("Release hold exhausted")
+            db.execute("INSERT INTO debits(ref,digest,units,state) VALUES('release',?,1,'started')",(scope,))

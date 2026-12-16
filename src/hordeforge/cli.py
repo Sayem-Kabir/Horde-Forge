@@ -13,11 +13,16 @@ def main():
     commands.add_parser("replay-p04")
     commands.add_parser("open-check")
     commands.add_parser("verify-check").add_argument("run")
+    commands.add_parser("open-release")
+    commands.add_parser("test-release").add_argument("run")
     obs = commands.add_parser("observe")
     obs.add_argument("--run-id", help="Omit to show an empty workspace")
     obs.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
-    if args.command in ("open-check", "verify-check"):
+    if args.command in ("open-release","test-release"):
+        from .release import prepare, execute
+        print(prepare(root.parent) if args.command=="open-release" else execute(root.parent,args.run))
+    elif args.command in ("open-check", "verify-check"):
         from .verification import create, execute
         print(create(root.parent) if args.command == "open-check" else execute(root.parent, args.run))
     elif args.command == "replay-p04":

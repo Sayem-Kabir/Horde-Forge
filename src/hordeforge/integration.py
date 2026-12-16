@@ -13,6 +13,10 @@ REF = "refs/hordeforge/accepted"
 ZERO = "0"*40
 
 
+def tree_digest(files):
+    return sha(json.dumps({k:sha(v) for k,v in files.items()},sort_keys=True).encode())
+
+
 def oid(value):
     if not re.fullmatch("[0-9a-f]{40}", value):
         raise ValueError("Invalid object ID")
@@ -20,7 +24,9 @@ def oid(value):
 
 
 class Journal:
-    def __init__(self, folder):
+    def __init__(self, folder, controller=None, service=False):
+        self.files = ("app.py","Dockerfile","RUN.md") if service else FILES
+        self.controller = controller
         self.folder = folder
         self.repo = folder/"practice.git"
 
@@ -32,7 +38,7 @@ class Journal:
             input=data, capture_output=True, check=True, timeout=15).stdout
 
     def commit(self, files, parent=None):
-        if set(files)!=set(FILES) or any(len(blob)>8192 for blob in files.values()):
+        if set(files)!=set(self.files) or any(len(blob)>8192 for blob in files.values()):
             raise ValueError("Unexpected practice tree")
         lines = []
         for name in sorted(files):
@@ -72,8 +78,14 @@ class Journal:
 
     def snapshot(self, target):
         tree = self.git("rev-parse",oid(target)+"^{tree}").decode().strip()
-        files = {f:self.git("show",target+":"+f) for f in FILES}
+        files = {f:self.git("show",target+":"+f) for f in self.files}
         return oid(tree), files
+
+    def authorized(self, scope, epoch, target, verified=False):
+        if self.controller is None:
+            return True
+        files = self.snapshot(target)[1]
+        return self.controller.authorized(scope,epoch,tree_digest(files),verified)
 
     def _valid(self, row):
         try:
@@ -104,10 +116,11 @@ class Journal:
         state = "CONFLICT"
         if current==row["parent"] and self._valid(row):
             if actual==current:
-                if (scope,epoch)!=(row["scope"],row["epoch"]):
+                checkpoint("before")
+                if ((scope,epoch)!=(row["scope"],row["epoch"]) or
+                        not self.authorized(scope,epoch,row["target"],verified=True)):
                     state = "ABANDONED"
                 else:
-                    checkpoint("before")
                     self.git("update-ref",REF,oid(row["target"]),oid(current))
                     checkpoint("after")
                     actual = self.actual()
@@ -131,7 +144,7 @@ class Journal:
             target = self.commit(files,oid(parent))
             self.git("update-ref","refs/hordeforge/checkpoints/"+target,target)
             tree, staged = self.snapshot(target)
-            result = "STALE" if parent!=current else check(staged)
+            result = "STALE" if parent!=current or not self.authorized(scope,epoch,target) else check(staged)
             if result not in ("STALE","FAILED","VERIFIED","UNCERTAIN","INFRASTRUCTURE","INVALID_TEST"):
                 raise ValueError("Invalid verdict")
             raw = json.dumps(dict(parent=parent,target=target,tree=tree,scope=scope,
@@ -158,6 +171,8 @@ class Journal:
             accepted = self._resolve(db, scope, epoch, lambda _:None)
             row = db.execute("""SELECT state,reason,digest,target FROM ops
                 WHERE scope=? AND epoch=? ORDER BY id DESC LIMIT 1""",(scope,epoch)).fetchone()
+            if self.controller is not None:
+                repairs_left = self.controller.remaining_repairs(scope)
             status = "INCOMPLETE"
             if row and row["state"]=="APPLIED" and row["target"]==accepted:
                 status = "INTEGRATED"

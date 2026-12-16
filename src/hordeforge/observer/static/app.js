@@ -42,6 +42,9 @@ async function render(run){
   const response = await fetch('/api/v1/runs/'+encodeURIComponent(run)+'/snapshot')
   if(!response.ok)throw Error()
   const s = await response.json()
+  if(run.startsWith('release-') && s.mode==='release' && s.run===run && s.v===1){
+    return releaseView(s)
+  }
   if(s.run!==run || s.v!==1 || !['mock','preflight','replay','check'].includes(s.mode) || !run.startsWith(s.mode+'-'))throw Error()
   if(s.mode==='replay' || s.mode==='check'){
     replay=s
@@ -282,4 +285,91 @@ function drawLab(lab,s){
   line('p','Local checks / '+b.spent+' spent / '+b.reserved+' reserved / '+b.hold+
        ' held for release / '+b.available+' available / '+b.cap+' total')
   line('p','Provider tokens / Unknown')
+}
+
+function releaseView(initial){
+  const layout=el('.layout')
+  const main=el('main')
+  function add(parent,tag,text,id){
+    const node=document.createElement(tag)
+    node.textContent=text
+    if(id)node.id=id
+    parent.append(node)
+    return node
+  }
+  layout.classList.add('release')
+  el('#mode').textContent='TOY PRACTICE'
+  el('#notice').hidden=true
+  el('footer').firstChild.textContent='Read only / Local release check '
+  el('footer span').textContent='No competition submission'
+  const nav=el('nav')
+  nav.replaceChildren()
+  add(nav,'small','RELEASE')
+  for(const [id,title] of [['gate','Readiness'],['refs','Git evidence'],['files','Package']]){
+    add(nav,'a',title).href='#'+id
+  }
+  main.replaceChildren()
+  add(main,'small',initial.run)
+  add(main,'h1','Toy counter / Stage 1')
+  function card(id,title){
+    const section=add(main,'section','',id)
+    const heading=add(section,'div','')
+    heading.className='bar'
+    add(heading,'h2',title)
+    return section
+  }
+  const gate=card('gate','Release checks')
+  const state=add(gate,'p','','release-state')
+  state.setAttribute('role','status')
+  const checks=add(gate,'p','','suite')
+  const refs=card('refs','Accepted Git tree')
+  const files=card('files','Practice package')
+  const meta=el('aside')
+  meta.replaceChildren()
+  const freshness=add(meta,'p','','freshness')
+  freshness.setAttribute('role','status')
+  add(meta,'small','JOURNAL RECOVERY')
+  const recovery=add(meta,'p','','recovery')
+  add(meta,'small','RELEASE REPORT / SHA-256')
+  const report=add(meta,'code','','report')
+  add(meta,'small','SCOPE')
+  add(meta,'p','Local fixture. Official Toy Stage 1 tests only.')
+  let seq=0,stopped=false
+  function update(s){
+    if(s.run!==initial.run || s.v!==1 || s.mode!=='release' || s.seq<seq)throw Error()
+    seq=s.seq
+    freshness.textContent='Connected / '+new Date().toLocaleTimeString()
+    layout.classList.remove('stale')
+    state.textContent=s.state
+    checks.textContent=s.checks.length===2 ?
+      'Fresh build / '+s.checks[0]+' passed     ·     Clean restart / '+s.checks[1]+' passed' :
+      'Final suite pending'
+    recovery.textContent=s.recovery
+    report.textContent=s.report || 'Pending'
+    for(const node of [refs,files])node.querySelectorAll('p,code').forEach(child=>child.remove())
+    for(const [key,label] of [['revision','Commit'],['tree','Tree'],['evidence','Integration evidence']]){
+      add(refs,'p',label)
+      add(refs,'code',s[key] || 'Pending',key)
+    }
+    add(files,'p',s.package?'ZIP verified against accepted files':'Package pending')
+    add(files,'code',s.package || 'Pending','package')
+  }
+  async function poll(){
+    try{
+      const response=await fetch('/api/v1/runs/'+initial.run+'/snapshot',{signal:AbortSignal.timeout(3500)})
+      if(!response.ok)throw Error()
+      const s=await response.json()
+      if(s.seq!==seq || layout.classList.contains('stale'))update(s)
+      else freshness.textContent='Connected / '+new Date().toLocaleTimeString()
+    }catch{
+      layout.classList.add('stale')
+      freshness.textContent='Stale / reconnecting'
+      state.textContent='Stale / last known result only'
+    }
+    if(!stopped)setTimeout(poll,2000)
+  }
+  window.addEventListener('pagehide',()=>{stopped=true},{once:true})
+  layout.hidden=false
+  update(initial)
+  setTimeout(poll,2000)
 }

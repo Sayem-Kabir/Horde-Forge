@@ -62,11 +62,14 @@ class Budget:
         with self.write() as db:
             db.execute("CREATE TABLE IF NOT EXISTS limits(id INTEGER PRIMARY KEY, cap INTEGER, hold INTEGER)")
             db.execute("INSERT OR IGNORE INTO limits VALUES(1,?,?)", (cap,hold))
-            if db.execute("SELECT cap,hold FROM limits WHERE id=1").fetchone() != (cap,hold):
-                raise ValueError("Budget changed")
             db.execute("""CREATE TABLE IF NOT EXISTS debits(
                 ref TEXT PRIMARY KEY, digest TEXT, units INTEGER, used INTEGER,
                 state TEXT DEFAULT 'reserved')""")
+
+            actual = db.execute("SELECT cap,hold FROM limits WHERE id=1").fetchone()
+            released = db.execute("SELECT units FROM debits WHERE ref='release'").fetchone()
+            if actual != (cap,hold-(released[0] if released else 0)):
+                raise ValueError("Budget changed")
 
     @contextmanager
     def write(self):
