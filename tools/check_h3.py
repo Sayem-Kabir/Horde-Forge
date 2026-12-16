@@ -12,8 +12,8 @@ BAND = LOCAL / "Band/band.exe"
 OFF = {"TaskCreate", "TaskUpdate", "SharedTaskCreate", "SharedTaskUpdate", "ProgressReport"}
 
 
-def verify(role, template):
-    seat = LOCAL / "HordeForge/phase0/seats" / role
+def verify(role, template, phase="phase0"):
+    seat = LOCAL / "HordeForge" / phase / "seats" / role
     if not Path(template["spawn_cwd"]).samefile(seat):
         raise ValueError(f"{role}: wrong workspace")
     if template["transport"] != "codex-app-server" or not template["sandbox"]["enabled"]:
@@ -28,7 +28,13 @@ def verify(role, template):
         raise ValueError(f"{role}: unexpected task tool configuration")
     files = {"AGENTS.md": ROOT / "mandates" / f"{role}.md",
              "practice_editor.py": ROOT / "examples/practice_editor.py"}
-    if role != "boss":
+    if phase == "phase5":
+        files["job.md"] = LOCAL / "HordeForge/phase1/official/challenges/toy/spec/stage-1.md"
+        if role != "boss":
+            files["packet.py"] = ROOT / "examples/toy_packet.py"
+        if template["thread"]["model"] != "gpt-6.3-astra" or template["thread"]["reasoning_effort"] != "low":
+            raise ValueError("Practice settings drift")
+    elif role != "boss":
         files["practice_snapshot.py"] = ROOT / "examples/practice_snapshot.py"
     for name, original in files.items():
         if (seat / name).read_bytes() != original.read_bytes():
@@ -37,9 +43,13 @@ def verify(role, template):
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--phase",choices=["phase0","phase5"],default="phase0")
+    args = parser.parse_args()
     for role in ("boss", "generator_a", "discriminator_a"):
         output = subprocess.check_output(
             [BAND, "runtime", "template", "show", "--session", f"hf-practice-{role}",
              "--json", "--reveal"], timeout=15)
-        verify(role, json.loads(output)["template"])
+        verify(role, json.loads(output)["template"], args.phase)
     print("Saved templates only. Live room tool availability remains unverified.")
