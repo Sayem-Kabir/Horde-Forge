@@ -129,7 +129,8 @@ def test_p06_preflight_rejects_prior_activity(monkeypatch):
         pre.check_room("06")
 
 
-def test_p06_relay(tmp_path):
+@pytest.mark.parametrize("run", ["06","07"])
+def test_toy_relay(tmp_path,run):
     import base64, hashlib
     from tools.practice_transfer import forward
     sender=tmp_path/"seats/generator_a"
@@ -139,22 +140,23 @@ def test_p06_relay(tmp_path):
     data=b"mock"*1000
     packet=hashlib.sha256(data).hexdigest().encode()+b"\n"+base64.b64encode(data)
     for i in (1,2):
-        name=f"p06-candidate-{i}.txt"
+        name=f"p{run}-candidate-{i}.txt"
         (sender/name).write_bytes(packet)
-        assert forward(tmp_path,i,"06")
-        assert (receiver/name).read_bytes()==(tmp_path/"practice-06"/name).read_bytes()==packet
+        assert forward(tmp_path,i,run)
+        assert (receiver/name).read_bytes()==(tmp_path/f"practice-{run}"/name).read_bytes()==packet
         with pytest.raises(FileExistsError):
-            forward(tmp_path,i,"06")
+            forward(tmp_path,i,run)
     with pytest.raises(ValueError):
-        forward(tmp_path,3,"06")
+        forward(tmp_path,3,run)
 
 
-def test_p06_packet_binding(tmp_path):
+@pytest.mark.parametrize("run", ["06","07"])
+def test_toy_packet_binding(tmp_path,run):
     from examples.toy_packet import pack, FILES
     from tools.verify_p06 import reconcile
     source = tmp_path/"seats/generator_a"
     receiver = tmp_path/"seats/discriminator_a"
-    archive = tmp_path/"practice-06"
+    archive = tmp_path/f"practice-{run}"
     baseline = tmp_path/"scaffold"
     for folder in (source, receiver, archive, baseline):
         folder.mkdir(parents=True)
@@ -168,7 +170,7 @@ def test_p06_packet_binding(tmp_path):
         ref, data = pack(source)
         refs.append(ref)
         for folder in (source, receiver, archive):
-            (folder/f"p06-candidate-{i}.txt").write_text(ref+"\n"+data)
+            (folder/f"p{run}-candidate-{i}.txt").write_text(ref+"\n"+data)
     a, b = refs
     route = "obgdgdbo"
     actions = ["kickoff", "ASSIGN", "REVIEW "+a, "REPAIR "+a, "REVIEW "+b, "PASS "+b, "RESULT "+b]
@@ -179,8 +181,33 @@ def test_p06_packet_binding(tmp_path):
     (tmp_path/"room.json").write_text(json.dumps(data))
     (tmp_path/"kickoff.txt").write_text("kickoff")
     roster = dict(owner="o", boss="b", generator_a="g", discriminator_a="d")
-    _, files, ids = reconcile(tmp_path, baseline, "mock", roster)
+    _, files, ids = reconcile(tmp_path, baseline, "mock", roster, run)
     assert files["app.py"] == b"mock repair" and len(ids) == 7
-    (receiver/"p06-candidate-2.txt").write_text("changed")
+    (receiver/f"p{run}-candidate-2.txt").write_text("changed")
     with pytest.raises(ValueError, match="Seat packet drift"):
-        reconcile(tmp_path, baseline, "mock", roster)
+        reconcile(tmp_path, baseline, "mock", roster, run)
+
+
+def test_unresolved_routing_is_not_checker_acceptance():
+    from hordeforge.evidence import handoffs, trace_handoffs
+    from hordeforge.replay import replay_events
+    from uuid import uuid4
+    a, b = "a"*64, "b"*64
+    actors = dict(o="Owner", b="HF Boss", g="HF Generator A", d="HF Discriminator A")
+    route = "obgdgdbo"
+    actions = ["kickoff", "ASSIGN", "REVIEW SHA256 "+a, "REPAIR SHA256 "+a,
+               "REVIEW SHA256 "+b, "UNRESOLVED SHA256 "+b, "RESULT UNRESOLVED SHA256 "+b]
+    rows = [dict(messageType="text", id=str(uuid4()), senderId=route[i],
+                 senderName=actors[route[i]], insertedAt="2026-12-16T12:00:00Z",
+                 content=f"@[[{route[i+1]}]] {text}") for i,text in enumerate(actions)]
+    data = dict(room=dict(id="mock"), scope="full", messages=rows,
+                filters=dict(participants=[], types=["error","text","system"]))
+    args = (data,"mock",dict(owner="o",boss="b",generator_a="g",discriminator_a="d"),"kickoff",[a,b])
+    with pytest.raises(ValueError):
+        handoffs(*args)
+    assert trace_handoffs(*args,verdict="UNRESOLVED")==[r["id"] for r in rows]
+    events = replay_events(rows[1:],a,b)
+    assert [e.action for e in events[-2:]] == ["Unresolved","Reported unresolved"]
+    rows[-1]["content"] = "@[[o]] RESULT PASS SHA256 "+b
+    with pytest.raises(ValueError):
+        trace_handoffs(*args,verdict="UNRESOLVED")

@@ -7,8 +7,8 @@ from pathlib import Path
 import time
 
 
-RUNS = ("01", "02", "03", "04", "05", "06")
-TOY = ("05", "06")
+RUNS = ("01", "02", "03", "04", "05", "06", "07")
+TOY = ("05", "06", "07")
 
 
 def forward(root, attempt, run="01"):
@@ -54,8 +54,8 @@ if __name__ == "__main__":
     run = parser.parse_args().run
     stop_file = "transfer.stop" if run == "01" else f"transfer-{run}.stop"
     root = Path(os.environ["LOCALAPPDATA"]) / "HordeForge" / ("phase5" if run in TOY else "phase0")
-    if run == "06":
-        root /= "p06"
+    if run in ("06", "07"):
+        root /= "p"+run
     deadline = time.monotonic() + 1800
     for attempt in range(1, 3 if run in TOY else 4):
         while time.monotonic() < deadline:

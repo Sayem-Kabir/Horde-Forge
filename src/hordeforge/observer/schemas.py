@@ -24,7 +24,7 @@ class Handoff(BaseModel):
     seq: int = Field(ge=1, le=6)
     message: str = Field(pattern=r"^[a-f0-9-]{36}$")
     utc: AwareDatetime
-    action: Literal["Assigned", "Submitted", "Repair requested", "Resubmitted", "Passed", "Reported"]
+    action: Literal["Assigned", "Submitted", "Repair requested", "Resubmitted", "Passed", "Unresolved", "Reported", "Reported unresolved"]
     actor: Literal["Boss", "Generator A", "Discriminator A"]
     candidate: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
@@ -34,6 +34,8 @@ class Replay(BaseModel):
     v: Literal[1] = 1
     run: str = Field(pattern=r"^replay-[0-9a-f]{16}$")
     mode: Literal["replay"] = "replay"
+    practice: str | None = Field(default=None, pattern=r"^P[0-9]{2}$")
+    offline_passed: Literal[True] | None = None
     room: str = Field(pattern=r"^[a-f0-9-]{36}$")
     digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     as_of_seq: int = Field(ge=1, le=6)

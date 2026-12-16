@@ -52,7 +52,14 @@ def audit(folder, trusted):
 
 
 def handoffs(export, room, roster, kickoff, candidates):
-    """Match the native full export with independently captured operator inputs."""
+    """Require a passing checker verdict for the original acceptance path."""
+    return trace_handoffs(export, room, roster, kickoff, candidates, verdict="PASS")
+
+
+def trace_handoffs(export, room, roster, kickoff, candidates, *, verdict):
+    """Validate routing only. An unresolved trace never establishes service acceptance."""
+    if verdict not in ("PASS", "UNRESOLVED"):
+        raise ValueError("Unexpected verdict")
     if (export["scope"]!="full" or export["room"]["id"]!=room
             or export["filters"]["participants"]
             or set(export["filters"]["types"])!={"text","error","system"}):
@@ -68,7 +75,7 @@ def handoffs(export, room, roster, kickoff, candidates):
     if first==second or any(len(d)!=64 or any(c not in "0123456789abcdef" for c in d)
                             for d in candidates):
         raise ValueError("Unchanged or malformed candidate")
-    actions=("", "ASSIGN", "REVIEW", "REPAIR", "REVIEW", "PASS", "RESULT")
+    actions=("", "ASSIGN", "REVIEW", "REPAIR", "REVIEW", verdict, "RESULT")
     for i,(r,action,ref) in enumerate(zip(rows,actions,(None,None,first,first,second,second,second),strict=True)):
         prefix=f"@[[{chain[i+1]}]] "
         body=r["content"].strip()
@@ -77,7 +84,9 @@ def handoffs(export, room, roster, kickoff, candidates):
         body=body[len(prefix):]
         if i==0 and body.split()!=kickoff.split():
             raise ValueError("Kickoff drift")
-        if action and not body.upper().startswith(action):
+        if i==6 and verdict=="UNRESOLVED" and "UNRESOLVED" not in body.upper().split():
+            raise ValueError("Boss omitted unresolved outcome")
+        if action and body.upper().split()[:1]!=[action]:
             raise ValueError("Unexpected handoff type")
         if ref and ref not in body:
             raise ValueError("Candidate mismatch")

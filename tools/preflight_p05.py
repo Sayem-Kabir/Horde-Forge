@@ -1,4 +1,4 @@
-"""Read-only preflight for P05 or P06. No agent, message, workspace or recording changes."""
+"""Read-only preflight for P05 through P07. No agent, message, workspace or recording changes."""
 import argparse
 import json
 import os
@@ -33,7 +33,7 @@ def room_id(listing, run="05"):
 
 
 def check_seats(run="05"):
-    phase = "phase5/p06" if run=="06" else "phase5"
+    phase = f"phase5/p{run}" if run in ("06","07") else "phase5"
     verify(ROOT/"phase1/official")
     subprocess.run([sys.executable,"tools/check_h3.py","--phase",phase],check=True)
     for role in ROLES:
@@ -83,7 +83,7 @@ def check_sandbox():
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("--run", choices=("05","06"), default="05")
+    parser.add_argument("--run", choices=("05","06","07"), default="05")
     run=parser.parse_args().run
     failed=False
     for check in (check_seats,check_room,check_sandbox):

@@ -10,7 +10,7 @@ function select(){
     const actor = roles[idx]
     const latest = selected || replay.events.filter(e=>e.actor===actor).at(-1)
     el('#selection').textContent = actor || 'Practice evidence'
-    el('#detail').textContent = actor ? (latest?.action || 'Awaiting handoff') : 'P04 / Archived BAND messages'
+    el('#detail').textContent = actor ? (latest?.action || 'Awaiting handoff') : (replay.practice || 'P04')+' / Archived BAND messages'
     el('#digest').textContent = replay.digest
     el('#room').textContent = replay.room
     el('#candidate').textContent = latest?.candidate || (actor ? 'None' : replay.events.filter(e=>e.candidate).at(-1)?.candidate || 'None')
@@ -49,10 +49,10 @@ async function render(run){
   if(s.mode==='replay' || s.mode==='check'){
     replay=s
     el('#mode').textContent='PRACTICE REPLAY'
-    el('h1').textContent='P04 / Private practice'
+    el('h1').textContent=(s.practice || 'P04')+' / Private practice'
     el('nav a[href="#inputs"]').textContent='Evidence'
     el('footer').firstChild.textContent='Read only / Archived BAND export '
-    el('#track').textContent='Elapsed time / single stage'
+    el('#track').textContent=s.practice==='P07'?'Toy counter / Stage 1':'Elapsed time / single stage'
     el('#digest').previousElementSibling.textContent='REPAIR PATCH SHA-256'
     for(const [id,title] of [['room','BAND ROOM'],['candidate','CANDIDATE SHA-256']]){
       const label=document.createElement('small')
@@ -96,7 +96,7 @@ function showReplay(s){
   const last=s.events.at(-1)
   el('#floor .bar span').textContent=last.action
   el('.gate').textContent='Kernel / Verified archive'
-  document.querySelectorAll('.gate')[1].textContent='Practice only / No release'
+  document.querySelectorAll('.gate')[1].textContent=s.offline_passed && s.as_of_seq===6 ? 'Offline build and restart passed / Practice only' : 'Practice only / No release'
   document.querySelectorAll('.seat span').forEach((n,i)=>{
     n.textContent=s.events.filter(e=>e.actor===roles[i]).at(-1)?.action || 'Waiting'
   })

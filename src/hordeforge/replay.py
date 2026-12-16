@@ -27,17 +27,17 @@ def unpack(packet):
         return sha(raw), {name: z.read(name) for name in FILES}
 
 
-def checked_patch(before, after):
-    patch = b"".join(line for name in FILES for line in difflib.diff_bytes(
+def checked_patch(before, after, *, names=FILES):
+    patch = b"".join(line for name in names for line in difflib.diff_bytes(
         difflib.unified_diff, before[name].splitlines(True), after[name].splitlines(True),
         b"a/" + name.encode(), b"b/" + name.encode()))
     with tempfile.TemporaryDirectory() as folder:
         base = Path(folder)
-        for name in FILES:
+        for name in names:
             (base / name).write_bytes(before[name])
         subprocess.run(["git", "-c", "core.autocrlf=false", "apply", "--whitespace=nowarn", "-"], cwd=base,
                        input=patch, check=True)
-        if any((base / name).read_bytes() != after[name] for name in FILES):
+        if any((base / name).read_bytes() != after[name] for name in names):
             raise ValueError("Applied patch differs from reviewed files")
     return patch
 
@@ -51,16 +51,7 @@ def import_replay(root):
     messages = [m for m in data["messages"] if m["messageType"] == "text"][1:]
     packets = [(source / "practice-04" / f"p04-candidate-{i}.txt").read_bytes() for i in (1, 2)]
     (first, before), (second, after) = map(unpack, packets)
-    steps = [
-        ("Boss", "Assigned", None), ("Generator A", "Submitted", first),
-        ("Discriminator A", "Repair requested", first), ("Generator A", "Resubmitted", second),
-        ("Discriminator A", "Passed", second), ("Boss", "Reported", None)]
-    events = []
-    for i, (m, (actor, action, ref)) in enumerate(zip(messages, steps, strict=True), 1):
-        if m["senderName"] != "HF " + actor or (ref and "SHA256 " + ref not in m["content"]):
-            raise ValueError("Handoff mismatch")
-        events.append(Handoff(seq=i, message=m["id"], actor=actor, action=action,
-                              utc=m["insertedAt"], candidate=ref))
+    events = replay_events(messages, first, second)
     patch = checked_patch(before, after)
     run = "replay-" + EXPORT[:16]
     private = root / "phase2" / run
@@ -76,6 +67,30 @@ def import_replay(root):
                 f.write(blob)
         if path.read_bytes() != blob:
             raise ValueError("Frozen evidence conflict")
+    return project_replay(root, run, evidence["room"], sha(patch), events)
+
+
+def replay_events(messages, first, second):
+    verdict = messages[4]["content"].split()[1].upper()
+    if verdict not in ("UNRESOLVED","PASS"):
+        raise ValueError("Unexpected checker verdict")
+    unresolved = verdict == "UNRESOLVED"
+    steps = [
+        ("Boss", "Assigned", None), ("Generator A", "Submitted", first),
+        ("Discriminator A", "Repair requested", first), ("Generator A", "Resubmitted", second),
+        ("Discriminator A", "Unresolved" if unresolved else "Passed", second),
+        ("Boss", "Reported unresolved" if unresolved else "Reported", None)]
+    events = []
+    for i, (m, (actor, action, ref)) in enumerate(zip(messages, steps, strict=True), 1):
+        if m["senderName"] != "HF " + actor or (ref and "SHA256 " + ref not in m["content"]):
+            raise ValueError("Handoff mismatch")
+        events.append(Handoff(seq=i, message=m["id"], actor=actor, action=action,
+                              utc=m["insertedAt"], candidate=ref))
+    return events
+
+
+def project_replay(root, run, room, patch_digest, events, **metadata):
+    Replay(run=run, room=room, digest=patch_digest, as_of_seq=len(events), events=events, **metadata)
     public = root / "phase1/projection"
     public.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(public / f"{run}.sqlite")
@@ -83,8 +98,8 @@ def import_replay(root):
         with db:
             db.execute("CREATE TABLE IF NOT EXISTS snapshots(seq INTEGER PRIMARY KEY, data TEXT)")
             for seq in range(1, len(events)+1):
-                row = Replay(run=run, room=evidence["room"], digest=sha(patch),
-                             as_of_seq=seq, events=events[:seq]).model_dump_json()
+                row = Replay(run=run, room=room, digest=patch_digest,
+                             as_of_seq=seq, events=events[:seq], **metadata).model_dump_json(exclude=set() if metadata else {"practice", "offline_passed"})
                 db.execute("INSERT OR IGNORE INTO snapshots VALUES(?,?)", (seq, row))
                 if db.execute("SELECT data FROM snapshots WHERE seq=?", (seq,)).fetchone()[0] != row:
                     raise ValueError("Projection conflict")
