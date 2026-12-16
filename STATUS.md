@@ -4,9 +4,10 @@
 - Recording decoded (923.8 s). No content certification. Evidence stays private.
 - One P06 authorized, no kickoff sent. Fresh workspace, roster and history passed.
 - BAND sandbox support intermittent, latest checks timed out at 5 s. See PHASE5.md.
-- 76 pytest passed, one deprecation warning. T16 and P06 relay checks synthetic.
+- 77 pytest passed, one deprecation warning. T16, relay and packet checks synthetic.
 - Prior MOCK U09 delivered 6000 events, P95 735 ms. U10 fixture only.
-- After reported 14:57 retry time verify quota, sandbox and fresh sessions before T15.
+- Host quota available. Checker retry suggested 14:57 CET. Latest preflight failed sandbox.
+- Verify sandbox and checker access before T15. Docker 29.1.3 and seat policies checked.
 - Record P06, export, test and audit same-run package. Live F4 review pending.
 # Phase 4 / F3 complete for local practice | 16 Dec 2026
 - T11-T14 exercised. Full suite recheck passed 74 tests, one deprecation warning.

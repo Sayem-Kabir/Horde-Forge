@@ -147,3 +147,40 @@ def test_p06_relay(tmp_path):
             forward(tmp_path,i,"06")
     with pytest.raises(ValueError):
         forward(tmp_path,3,"06")
+
+
+def test_p06_packet_binding(tmp_path):
+    from examples.toy_packet import pack, FILES
+    from tools.verify_p06 import reconcile
+    source = tmp_path/"seats/generator_a"
+    receiver = tmp_path/"seats/discriminator_a"
+    archive = tmp_path/"practice-06"
+    baseline = tmp_path/"scaffold"
+    for folder in (source, receiver, archive, baseline):
+        folder.mkdir(parents=True)
+    for name in FILES:
+        for folder in (source, baseline):
+            (folder/name).write_bytes(b"mock")
+    refs = []
+    for i in (1, 2):
+        if i == 2:
+            (source/"app.py").write_bytes(b"mock repair")
+        ref, data = pack(source)
+        refs.append(ref)
+        for folder in (source, receiver, archive):
+            (folder/f"p06-candidate-{i}.txt").write_text(ref+"\n"+data)
+    a, b = refs
+    route = "obgdgdbo"
+    actions = ["kickoff", "ASSIGN", "REVIEW "+a, "REPAIR "+a, "REVIEW "+b, "PASS "+b, "RESULT "+b]
+    messages = [dict(messageType="text", id=str(i), senderId=route[i],
+                     content=f"@[[{route[i+1]}]] {text}") for i, text in enumerate(actions)]
+    data = dict(room=dict(id="mock"), scope="full", messages=messages,
+                filters=dict(participants=[], types=["error","text","system"]))
+    (tmp_path/"room.json").write_text(json.dumps(data))
+    (tmp_path/"kickoff.txt").write_text("kickoff")
+    roster = dict(owner="o", boss="b", generator_a="g", discriminator_a="d")
+    _, files, ids = reconcile(tmp_path, baseline, "mock", roster)
+    assert files["app.py"] == b"mock repair" and len(ids) == 7
+    (receiver/"p06-candidate-2.txt").write_text("changed")
+    with pytest.raises(ValueError, match="Seat packet drift"):
+        reconcile(tmp_path, baseline, "mock", roster)
