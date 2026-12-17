@@ -1,3 +1,10 @@
+# Phase 6 | H3 freeze review started | 17 Dec 2026
+- H3 mandates and observer baseline 7b00091. See PHASE6.md. No H6.
+- P07 saved template check matched three seats. No new dispatch or evaluated run.
+- Updated organizer eaa253c preflight-924b09faa5adae01 verified 54 files.
+- Original preflight-bae939dcafaf9087 reproduced. 81 pytest passed, one warning.
+- No accepted service revision. Registration, track, attempt rules and fresh seats pending.
+- Next validate updated toy harness and isolated verifier. WSL lists only docker-desktop.
 # Phase 5 / F4 | P07 private rehearsal complete | 16 Dec 2026
 - T15 one live kickoff, six handoffs, one repair, no steering. P05/P06 quota failures preserved.
 - Room UNRESOLVED (socket denied). Independent Docker confirmed baseline 501s and
@@ -8,7 +15,6 @@
 - P07 replay-3b51d1d2391b903e desktop/mobile screenshots reviewed. P04 replay passed.
 - P07 replay P95 snapshot 26.96 ms, 54.49 MiB. Prior MOCK U09 6000 events, P95 735 ms.
 - Live lag unknown. Keep evidence private. No publication or submission.
-- Next Phase 6 H3 freeze review. Keep socket tests in isolated verifier. No new dispatch.
 # Phase 4 / F3 complete for local practice | 16 Dec 2026
 - T11-T14 exercised. Full suite recheck passed 74 tests, one deprecation warning.
 - Toy Stage 1 fixture release-4aa8e3aff5956a3a on port 8771. No BAND turns.
@@ -26,15 +32,5 @@
 - 2 local admissions spent, 1 held. Provider tokens unknown. No lag measurement.
 # Phase 2 / F1 complete | 15 Dec 2026
 - Thin H3 proof combines real archived P04 BAND evidence and live local verification.
-- No new BAND turns, evaluated job or accepted revision. No fresh seat dispatch.
-- See PHASE2.md. Run check-3cb761afe507d920 on port 8768, screenshot check.png reviewed.
-- Verified immutable patch, all 7 routed IDs and checker return. Local report SHA-256
-  16eb3773873d2e0aac201645d329e4934f1d812ffbf48360a0e2ca0a3017916e
-- Docker independent check 2073600 pairs, failures 1440 to 0, 16 invalid cases passed.
-- 18 pytest passed (one test-client warning). Duplicate claim refused. F0 and F1 passed.
-- U02 archived refs, U03 duplicate/gap/resume, wrong run/version and offline recovery
-  passed in Chrome. Live transitions observed. Performance budgets remain unmeasured.
-## Phase 1 / F0 and Phase 0 / P04
-- See PHASE1.md and PHASE0.md. P04 passed with one repair and 7 real room text IDs.
-- Registration, WSL development setup, official toy harness and separate identity pending.
-- No evaluated service or authorized competition dispatch.
+## Earlier phases
+See PHASE0.md through PHASE2.md for prior evidence and limits.

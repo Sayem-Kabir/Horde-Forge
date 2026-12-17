@@ -21,6 +21,20 @@ def setup(tmp_path, monkeypatch):
     return root, job, prepare
 
 
+def test_updated_manifest_keeps_practice_verifier_pinned(setup, monkeypatch):
+    root, job, prepare = setup
+    old = prepare()
+    monkeypatch.setattr(kernel, "PHASE6_PIN", kernel.PIN)
+    monkeypatch.setattr(kernel, "PIN", "unknown")
+    new = prepare()
+    assert new != old
+    manifest = json.loads((root / new / "manifest.json").read_bytes())
+    assert manifest["revision"] == kernel.PHASE6_REV
+    assert manifest["kickoff"] == kernel.PHASE6_PIN
+    with pytest.raises(ValueError, match="Unrecognized"):
+        kernel.verify(root.parent / "source")
+
+
 def test_freeze(setup):
     root, job, prepare = setup
     run = prepare()
