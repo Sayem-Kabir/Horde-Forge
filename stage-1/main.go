@@ -13,7 +13,6 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
-	"unicode/utf8"
 )
 
 type server struct {
@@ -65,7 +64,7 @@ func restore(data []byte) *state {
 		rest = remaining
 		var ev event
 		require(json.Unmarshal(line, &ev) == nil)
-		_, record := fleet.request(true, &ev, nil, true)
+		_, record := fleet.request(true, &ev, "", true)
 		require(record && bytes.Equal(encode(ev), line))
 	}
 	return fleet
@@ -134,7 +133,7 @@ func (srv *server) serve(req *http.Request, data []byte) (result response) {
 		return response{204, nil}
 	}
 	auth := req.Header.Get("Authorization")
-	if !strings.HasPrefix(auth, "Bearer ") || len(req.Header.Values("Authorization")) != 1 || !utf8.ValidString(auth) {
+	if !strings.HasPrefix(auth, "Bearer ") || len(req.Header.Values("Authorization")) != 1 || !validHeader(auth) {
 		return failure(401, "unauthenticated")
 	}
 	ev := event{Token: auth[7:], Path: path, Body: data}
@@ -144,7 +143,7 @@ func (srv *server) serve(req *http.Request, data []byte) (result response) {
 	if !post && path == "/summary" && len(data) == 0 && srv.summary.status == 200 && srv.fleet.current[caller{"ops", ""}] == ev.Token {
 		return srv.summary
 	}
-	result, record := srv.fleet.request(post, &ev, req.URL.Query(), false)
+	result, record := srv.fleet.request(post, &ev, req.URL.RawQuery, false)
 	if record {
 		line := append(encode(ev), '\n')
 		_, err := srv.file.Write(line)

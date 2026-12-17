@@ -119,6 +119,41 @@ func TestConcurrentRetries(test *testing.T) {
 		test.Fatal("extra mutations")
 	}
 }
+func TestTransportValidation(test *testing.T) {
+	srv := start(test.TempDir() + "/journal")
+	defer func() { srv.file.Close() }()
+	call(srv, "", "/_test/reset", "", []byte(config))
+	for token, status := range map[string]int{"o": 422, "team": 422, "f": 403, "unknown": 401} {
+		for _, query := range []string{"after=a;b", "after=%zz", "limit=2;3"} {
+			if got := call(srv, token, "/exposures?"+query, "", nil); got.status != status {
+				test.Errorf("%s %s: %d", token, query, got.status)
+			}
+		}
+	}
+	if call(srv, "f", "/releases", "first", []byte(`{"package":"z","version":"1.9.0","day":0}`)).status != 201 {
+		test.Fatal("release")
+	}
+	export := func() []byte { return call(srv, "", "/_test/export", "", nil).body }
+	before := export()
+	var doc snapshot
+	json.Unmarshal(before, &doc)
+	for _, bad := range []string{"bad\x01key", "bad\x7fkey", " trailing", "end\t"} {
+		for _, original := range []string{"first", "f"} {
+			if original == "f" && bad == " trailing" {
+				continue
+			}
+			journal := bytes.ReplaceAll(doc.Journal, encode(original), encode(bad))
+			res := call(srv, "", "/_test/import", "", encode(snapshot{journal, checksum(journal)}))
+			if res.status != 422 || !bytes.Equal(before, export()) {
+				test.Errorf("%q as %q: %d", original, bad, res.status)
+			}
+		}
+	}
+	journal := bytes.ReplaceAll(doc.Journal, encode("first"), encode("ok\t世界"))
+	if call(srv, "", "/_test/import", "", encode(snapshot{journal, checksum(journal)})).status != 204 {
+		test.Error("valid key rejected")
+	}
+}
 func TestVolume(test *testing.T) {
 	if os.Getenv("VOLUME") == "" {
 		test.Skip()

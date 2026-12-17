@@ -143,10 +143,22 @@ func (fleet *state) scanBody(ev *event, replay bool) (*big.Int, map[string]relea
 	}
 	return day, running
 }
-func (fleet *state) request(post bool, ev *event, query url.Values, replay bool) (result response, record bool) {
+func validHeader(value string) bool {
+	if value == "" || !utf8.ValidString(value) || strings.Trim(value, " \t") != value {
+		return false
+	}
+	for index := 0; index < len(value); index++ {
+		char := value[index]
+		if char == 127 || char < 32 && char != '\t' {
+			return false
+		}
+	}
+	return true
+}
+func (fleet *state) request(post bool, ev *event, rawQuery string, replay bool) (result response, record bool) {
 	defer validation(&result)
 	who := fleet.tokens[ev.Token]
-	if who.role == "" || fleet.current[who] != ev.Token {
+	if who.role == "" || fleet.current[who] != ev.Token || !validHeader("Bearer "+ev.Token) {
 		return failure(401, "unauthenticated"), false
 	}
 	action, target := route(ev.Path)
@@ -201,10 +213,12 @@ func (fleet *state) request(post bool, ev *event, query url.Values, replay bool)
 		case "summary":
 			return fleet.summary(), false
 		default:
+			query, err := url.ParseQuery(rawQuery)
+			require(err == nil)
 			return fleet.exposures(who, query), false
 		}
 	}
-	require(utf8.ValidString(ev.Key) && len(ev.Key) > 0 && utf8.RuneCountInString(ev.Key) <= 200 && !strings.ContainsAny(ev.Key+ev.Token, "\r\n\x00"))
+	require(validHeader(ev.Key) && utf8.RuneCountInString(ev.Key) <= 200)
 	var body obj
 	var day *big.Int
 	var running map[string]release
