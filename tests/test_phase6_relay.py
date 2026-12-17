@@ -22,3 +22,10 @@ def test_relay_preserves_first_copy(tmp_path):
     assert archive.read_bytes() == target.read_bytes() == original
     with pytest.raises(ValueError, match="Unexpected attempt"):
         forward(tmp_path, 3)
+    for attempt in (3, 4):
+        name = f"stage1-{attempt}.bundle"
+        source.with_name(name).write_bytes(original)
+        assert forward(tmp_path, attempt, retry=True)
+        assert target.with_name(name).read_bytes() == original
+    with pytest.raises(ValueError, match="Unexpected attempt"):
+        forward(tmp_path, 5, retry=True)

@@ -5,8 +5,8 @@ from pathlib import Path
 import time
 
 
-def forward(root, attempt):
-    if attempt not in (1, 2):
+def forward(root, attempt, *, retry=False):
+    if attempt not in range(1, 5 if retry else 3):
         raise ValueError("Unexpected attempt")
     seats = root / "seats"
     sender, receiver = seats / "generator-a", seats / "discriminator-a"
@@ -34,12 +34,19 @@ def forward(root, attempt):
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run", choices=("initial", "retry", "attempt-c"), required=True)
+    run = parser.parse_args().run
+    retry = run != "initial"
     root = Path(os.environ["LOCALAPPDATA"]) / "HordeForge/phase6"
+    if retry:
+        root = root / run
     (root / "bundles").mkdir()
     deadline = time.monotonic() + 5400
-    for attempt in (1, 2):
+    for attempt in range(1, 5 if retry else 3):
         while time.monotonic() < deadline and not (root / "relay.stop").exists():
-            if forward(root, attempt):
+            if forward(root, attempt, retry=retry):
                 break
             time.sleep(1)
         else:

@@ -1,14 +1,14 @@
-# Phase 6 | Exposure Stage 1 | 17 Dec 2026
+# Phase 6 | Stage 1 local build verified, BAND acceptance blocked | 17 Dec 2026
 - Frozen H3 and observer 7b00091. Organizer eaa253c. Preflight 924b09faa5adae01.
-- P07 toy ZIP on updated isolated harness passed 8/8 twice with cache warnings.
-- Three fresh BAND seats authenticated in dry runs. Mandate hashes matched.
-- Evaluated run closed FAIL. One dispatch, two bundles, no steering. No accepted ref.
-- Public Stage 1 passed 8/8 on both revisions. First broader run failed later suites.
-- Final 2adc1431c1e5841cf62d87a01c015f56ecabb98d accepts impossible imports.
-- Checker and independent Docker probe reproduced rollback. Handoff text gap in PHASE6.md.
-- Full export 186 IDs, 9 text bodies matched. Video decoded 865.416 s. 3 usage sessions.
-- 82 pytest passed, one warning. Result git fsck passed. No publication or submission.
-- Preserve failed run. No retry authorized. Next address validation and handoff gaps.
+- P07 toy 8/8 twice. A failed impossible import. B hit quota during timeout repair.
+- Separate local worktrees 4de2e8f and df4e4ab passed regressions. Never sent to seats.
+- C dispatched once. Boss stopped on managed workspace denial before checker handoff.
+- No accepted revision. No publication or submission. All three attempts preserved.
+- C operator ZIP 40cced6e verified. Public 8/8, 4 invalid histories rejected, restart passed.
+- HTTP daily-feed import 1.679 s. Large in-process import 6.380 s. See PHASE6.md.
+- C full export matched 174 IDs and 5 texts. Video decoded 1004.333 s. Two usage sessions.
+- 82 factory tests passed, one deprecation warning. No changes to closed rooms.
+- Next use seat-local Git and fresh seats only with new dispatch authorization.
 # Phase 5 / F4 | P07 private rehearsal complete | 16 Dec 2026
 - T15 one live kickoff, six handoffs, one repair, no steering. P05/P06 quota failures preserved.
 - Room UNRESOLVED (socket denied). Independent Docker confirmed baseline 501s and
