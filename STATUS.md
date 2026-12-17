@@ -1,10 +1,14 @@
-# Phase 6 | H3 freeze review started | 17 Dec 2026
-- H3 mandates and observer baseline 7b00091. See PHASE6.md. No H6.
-- P07 saved template check matched three seats. No new dispatch or evaluated run.
-- Updated organizer eaa253c preflight-924b09faa5adae01 verified 54 files.
-- Original preflight-bae939dcafaf9087 reproduced. 81 pytest passed, one warning.
-- No accepted service revision. Registration, track, attempt rules and fresh seats pending.
-- Next validate updated toy harness and isolated verifier. WSL lists only docker-desktop.
+# Phase 6 | Exposure Stage 1 | 17 Dec 2026
+- Frozen H3 and observer 7b00091. Organizer eaa253c. Preflight 924b09faa5adae01.
+- P07 toy ZIP on updated isolated harness passed 8/8 twice with cache warnings.
+- Three fresh BAND seats authenticated in dry runs. Mandate hashes matched.
+- Evaluated run closed FAIL. One dispatch, two bundles, no steering. No accepted ref.
+- Public Stage 1 passed 8/8 on both revisions. First broader run failed later suites.
+- Final 2adc1431c1e5841cf62d87a01c015f56ecabb98d accepts impossible imports.
+- Checker and independent Docker probe reproduced rollback. Handoff text gap in PHASE6.md.
+- Full export 186 IDs, 9 text bodies matched. Video decoded 865.416 s. 3 usage sessions.
+- 82 pytest passed, one warning. Result git fsck passed. No publication or submission.
+- Preserve failed run. No retry authorized. Next address validation and handoff gaps.
 # Phase 5 / F4 | P07 private rehearsal complete | 16 Dec 2026
 - T15 one live kickoff, six handoffs, one repair, no steering. P05/P06 quota failures preserved.
 - Room UNRESOLVED (socket denied). Independent Docker confirmed baseline 501s and
