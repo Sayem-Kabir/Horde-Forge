@@ -1,4 +1,50 @@
-# Phase 6 | H3 frozen, Stage 1 failed | 17 December 2026
+# Phase 6 | Exposure Stage 1 accepted privately | 17 December 2026
+
+## Attempt D
+
+Accepted service commit 62422be84475115fa9791a8419c5055b815ded12 on main.
+Tree 81a4a3b6ed81ce846d7c47cb2d52321e9eecd7c8. Private directory
+%LOCALAPPDATA%/HordeForge/phase6/attempt-d. No later stage, publication,
+submission or hidden evaluation. The failed attempts below remain separate.
+
+The remote identity limit prevented new registrations. Reused the three hf63
+identities with a fresh room, fresh direct workspaces and three new dedicated
+sandbox hosts and sessions. Prior rooms kept their launch settings. The owner
+authorized one task with local Git. One human message at 21:39:39 UTC, Boss
+final report at 22:04:31 UTC. Full Stage 1 text verified in the assignment,
+both reviews and the two-part repair request. No steering or managed commits.
+
+D1 f84fb903024f0b5fc0125fe3b6d03ee9fad8f2ae passed 8/8 public tests.
+Checker found malformed cursor handling and unrepresentable header keys.
+Independent HTTP probes reproduced both. After one repair the checker and
+Boss reported PASS in process on D2. Seat Docker and TCP were unavailable.
+
+Independent verification of D2 outside the room
+
+- Both relayed Git bundles matched the source, checker and archive. Verified
+  ancestry, clean checkout, git fsck and all eight ZIP files against Git blobs
+  and the tested directory. Only the service is in the ZIP.
+- Reviewed the standard library Go build and built with networking disabled.
+  Public organizer Stage 1 suite 8/8 passed in isolated Docker with a cache
+  warning. Same Windows path adapter as earlier attempts. Four Go tests passed
+  including concurrency and volume. Import 5.653 s, reopen 5.216 s.
+- A separate internal Docker network with 2 CPUs and 3 GiB verified HTTP.
+  Four malformed header keys returned 422 with unchanged exports, and the
+  malformed cursor returned 422. Four invalid journal histories were rejected.
+  The request-only shorter history reconstructed a valid day-7 plan without
+  stale refusals. Valid import and retries passed. Daily releases over 180 days
+  imported in 4.542 s. Forced restart preserved the journal and 180,000 exposures.
+- Native full export matched all 288 CLI IDs and 12 text bodies across three
+  pages. H.264 recording decoded for 1593.750 s. Reviewed six sampled frames.
+  Organizer usage counted three sessions and 46,011 output tokens.
+  Private SHA256SUMS also covers logs and usage. Keep raw evidence private.
+- Factory regression suite passed 82 tests with one deprecation warning.
+
+    Exposure-Stage1-62422be.zip 93147a118e871741580b2c49d275f480a44f49748cd651073d72b266c180367d
+    stage1-2.bundle daca341aafd2a4707d7514054c34ccf14dbf1e5f7012a745f6d396fb26198161
+    room.json 07a79a33ca7163db88c11c6db8585867a86f2731c4b7a362f58d56af338977f0
+    recording.mkv f6a7de82bfc7352200f51a4e9045871a8a844c570abd9cc040f6cda16cb656ff
+    report.json 9a57b603f7ebad2d51e9dc7c76fa842ce7b99784e8859d0da605287623e087fa
 
 ## Frozen local baseline
 
@@ -28,7 +74,7 @@ draft. All 54 file hashes matched. The default Phase 1 path still returns
 preflight-bae939dcafaf9087. Practice release verification retains its old pin.
 Neither capture sends a job or verifies the new harness at runtime.
 
-## Evaluated Stage 1 attempt closed with FAIL on 17 December
+## Attempt A closed with FAIL on 17 December
 
 One owner dispatch in a fresh private BAND room. No steering, second dispatch,
 publication or submission. All three sandboxed seats authenticated in dry runs

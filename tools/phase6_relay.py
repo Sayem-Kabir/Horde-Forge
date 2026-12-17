@@ -36,7 +36,7 @@ def forward(root, attempt, *, retry=False):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--run", choices=("initial", "retry", "attempt-c"), required=True)
+    parser.add_argument("--run", choices=("initial", "retry", "attempt-c", "attempt-d"), required=True)
     run = parser.parse_args().run
     retry = run != "initial"
     root = Path(os.environ["LOCALAPPDATA"]) / "HordeForge/phase6"

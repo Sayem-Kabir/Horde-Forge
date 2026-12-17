@@ -1,14 +1,14 @@
-# Phase 6 | Stage 1 local build verified, BAND acceptance blocked | 17 Dec 2026
-- Frozen H3 and observer 7b00091. Organizer eaa253c. Preflight 924b09faa5adae01.
-- P07 toy 8/8 twice. A failed impossible import. B hit quota during timeout repair.
-- Separate local worktrees 4de2e8f and df4e4ab passed regressions. Never sent to seats.
-- C dispatched once. Boss stopped on managed workspace denial before checker handoff.
-- No accepted revision. No publication or submission. All three attempts preserved.
-- C operator ZIP 40cced6e verified. Public 8/8, 4 invalid histories rejected, restart passed.
-- HTTP daily-feed import 1.679 s. Large in-process import 6.380 s. See PHASE6.md.
-- C full export matched 174 IDs and 5 texts. Video decoded 1004.333 s. Two usage sessions.
-- 82 factory tests passed, one deprecation warning. No changes to closed rooms.
-- Next use seat-local Git and fresh seats only with new dispatch authorization.
+# Phase 6 | H3 Exposure Stage 1 accepted privately | 17 Dec 2026
+- Attempt D accepted service 62422be84475115fa9791a8419c5055b815ded12.
+- H3 + observer baseline 7b00091. Organizer eaa253c. Preflight 924b09faa5adae01.
+- Fresh room and isolated sessions, reused IDs. One dispatch, one repair, no steering.
+- Checker and Boss PASS in process. Separate isolated public tests 8/8. Go 4/4.
+- HTTP import 4.542 s. Forced restart verified journal and 180,000 exposures.
+- Both D1 defects reproduced and rejected by D2. Factory 82 passed, one warning.
+- Full 288 IDs, 12 text bodies matched. 1593.75 s decoded. Three usage sessions.
+- ZIP 93147a11 matches all 8 Git files. Private phase6/attempt-d. See PHASE6.md.
+- A failed, B quota, C blocked. Preserved. No Stage 1 blocker or hidden score claim.
+- Stop at phase boundary. No further dispatch, publication or submission.
 # Phase 5 / F4 | P07 private rehearsal complete | 16 Dec 2026
 - T15 one live kickoff, six handoffs, one repair, no steering. P05/P06 quota failures preserved.
 - Room UNRESOLVED (socket denied). Independent Docker confirmed baseline 501s and
