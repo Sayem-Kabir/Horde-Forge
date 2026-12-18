@@ -1,3 +1,9 @@
+# Phase 7 | Private preparation started | 18 Dec 2026
+- Attempt D 62422be84475115fa9791a8419c5055b815ded12 preserved. No new dispatch.
+- Local clone fsck passed. Eight files and nine hashes matched. Manifest verified.
+- Isolated --repo --all exit 0. Stage 1 8/8, one warning. Stage 2 probe failed.
+- Organizer check exit 1. Participant README.md and FACTORY.md missing.
+- Next review private data, prepare slides and demo. No publication or submission.
 # Phase 6 | H3 Exposure Stage 1 accepted privately | 17 Dec 2026
 - Attempt D accepted service 62422be84475115fa9791a8419c5055b815ded12.
 - H3 + observer baseline 7b00091. Organizer eaa253c. Preflight 924b09faa5adae01.
@@ -27,14 +33,4 @@
 - Report, ZIP and request log hashes matched PHASE4.md. No Phase 4 blocker.
 - T14 offline build and restart passed 8/8 each. Readiness 6.922 s and 6.422 s.
 - Prior F3 run passed crash, stale recovery, refs and layout. Desktop/mobile screenshots reviewed.
-# Phase 3 / F2 complete for H3 practice | 15 Dec 2026
-- T01-T10 exercised locally. 48 pytest passed, one deprecation warning. See PHASE3.md.
-- Verified archived practice check-28e8542e143b6d45. No new BAND or evaluated run.
-- Failed baseline reproduced twice, 1440 to 0 failures. No accepted service revision.
-- tools/check_live.py, check_stream.py, check_f2.py passed on port 8770.
-- F2/U05 ledger, unknown usage and unresolved outcomes checked. check.png reviewed.
-- 2 local admissions spent, 1 held. Provider tokens unknown. No lag measurement.
-# Phase 2 / F1 complete | 15 Dec 2026
-- Thin H3 proof combines real archived P04 BAND evidence and live local verification.
-## Earlier phases
-See PHASE0.md through PHASE2.md for prior evidence and limits.
+Earlier phases documented in PHASE0.md through PHASE3.md.
