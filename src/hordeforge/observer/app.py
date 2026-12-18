@@ -13,7 +13,7 @@ from .schemas import RUN, Snapshot, Replay, Check, Release
 STATIC = Path(__file__).parent / "static"
 
 
-def create_app(public, run, *, archive_root=None, sample=None):
+def create_app(public, run, *, archive_root=None, sample=None, studio=False):
     pattern = r"^replay-[0-9a-f]{16}$" if run and run.startswith("replay-") else RUN
     checking = bool(run and run.startswith("check-"))
     releasing = bool(run and run.startswith("release-"))
@@ -137,7 +137,7 @@ def create_app(public, run, *, archive_root=None, sample=None):
 
     @app.get("/run.json")
     def identity():
-        return {"run":run}
+        return {"run":run, "studio":True} if studio and run is None else {"run":run}
 
     @app.get("/")
     def home():

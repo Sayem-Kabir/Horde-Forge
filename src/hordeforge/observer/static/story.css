@@ -1,6 +1,8 @@
 *{box-sizing:border-box}
-.create-link{background:#5838cf;color:white;justify-content:center;padding:11px}
-.create-link:hover{background:#392197;color:white}
+.resources{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:30px}
+.resources a{font-size:14px;color:var(--purple);padding:10px 0}
+.resources a:hover,#more:hover{text-decoration:underline}
+.resources+footer{margin-top:12px}
 [hidden]{display:none!important}
 #connection:not(:empty){padding:12px 0;color:#914305}
 #connection a{display:inline}
@@ -21,11 +23,11 @@ svg{fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-
 canvas{image-rendering:pixelated}
 .brand{font-size:23px;letter-spacing:-1px;font-weight:800;gap:12px}
 #mark{width:37px}
-nav{height:100%;gap:34px;position:absolute;left:50%;transform:translateX(-50%)}
+nav{height:100%;gap:clamp(16px,2.4vw,34px)}
 nav a{height:100%;color:var(--muted);border-bottom:3px solid transparent;padding:3px 4px 0}
 nav [aria-current=page]{color:var(--purple);border-color:currentColor}
 #motion,.controls button,#close{border-radius:11px;border:1px solid var(--line);background:white;height:44px;min-width:44px}
-#motion{font-size:14px;padding:0 14px;color:var(--muted);height:38px}
+#motion{font-size:14px;padding:0 14px;color:var(--muted);height:40px}
 #motion[aria-pressed=true] svg{color:var(--purple)}
 main.wrap{padding-top:32px}
 h1,h2,p{margin:0}
@@ -35,7 +37,7 @@ h1{font-size:clamp(30px,3vw,40px);line-height:1.2;letter-spacing:-1.6px}
 .badge{background:#ece8ff;padding:5px 11px;gap:6px;border-radius:20px}
 .badge svg{width:16px}
 p{color:var(--muted)}
-section>p{margin:7px 0 23px;font-size:17px}
+section>p{margin:7px 0 23px;font-size:17px;max-width:76ch}
 .theater,.box,#team button,dialog{background:white;border:1px solid var(--line);border-radius:21px;overflow:hidden;box-shadow:0 5px 17px #34305c08,0 2px 3px #34305c05}
 #world{position:relative;overflow:hidden;height:clamp(270px,37vh,365px);background:#a1daff}
 #valley{width:100%;height:100%;position:absolute}
@@ -99,7 +101,19 @@ dialog::backdrop{background:#14162d80}
 #bio small{margin:16px 0}
 #bio button{width:100%;padding:13px 0;border-top:1px solid var(--line)}
 .box{margin:18px 0}
-#example{padding:20px;background:#f3f1ff;border-radius:12px;margin:18px 0}
+#sample{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 22px}
+#sample h2,#sample>p,#journey{grid-column:1/-1}
+#journey{display:flex;list-style:none;padding:0;gap:6px;margin:10px 0}
+#journey li{flex:1;padding:9px 0;font-weight:600;font-size:14px;color:var(--muted);border-top:4px solid var(--line)}
+#journey li[aria-current=step]{border-color:var(--purple);color:var(--purple)}
+#journey li.done{border-color:#1d9176}
+#journey li.done:before{content:'✓ ';color:#146b55}
+#example{min-width:0}
+#example strong{font-size:20px;margin-bottom:4px}
+#scope{border-top:1px solid var(--line);padding:16px 0}
+#more{color:var(--purple)}
+#team button:hover{border-color:#ab9aea}
+#team button:focus-visible,.controls button:focus-visible{outline-offset:1px}
 .primary{padding:14px 22px;width:auto}
 .stats{margin:22px 0;color:var(--muted)}
 .stats strong{font-size:30px;color:var(--purple)}
@@ -112,7 +126,7 @@ details p{margin-top:10px}
  #narration{min-height:111px}
  #team button{padding:20px}
 }
-@media(max-width:760px){
+@media(max-width:800px){
  .top{height:auto;flex-wrap:wrap;padding-top:12px}
  .brand{font-size:20px;gap:6px}
  nav{order:3;position:static;transform:none;width:100%;justify-content:space-between;height:52px;gap:0}
@@ -125,7 +139,18 @@ details p{margin-top:10px}
  .agent canvas{height:auto;width:min(86%,85px)}
  .agent:after{bottom:6%;width:65%}
  main.wrap{padding-top:21px}
- .intro{gap:10px;justify-content:space-between}
+ .intro{gap:10px;justify-content:space-between;align-items:flex-start}
+ .intro h1{max-width:19ch}
+ .badge{margin-top:3px}
+ #sample{display:block}
+ #demo{margin-top:16px;width:100%}
+ #journey li{font-size:12px}
+ #journey{margin:18px 0 6px}
+ .stats{gap:10px}
+ .stats>div{display:flex;align-items:center;gap:14px;font-size:14px}
+ .stats strong{font-size:22px;min-width:94px}
+ nav:has(.create-link:not([hidden])) svg{display:none}
+ nav a{padding-left:0;padding-right:0}
  h1{font-size:clamp(21px,6.6vw,32px);letter-spacing:-1px}
  .badge{font-size:12px;padding:4px 8px;white-space:nowrap}
  section>p{font-size:15px;margin-bottom:16px}

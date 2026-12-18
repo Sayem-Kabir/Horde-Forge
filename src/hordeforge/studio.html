@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HordeForge · Create an app</title>
-<link rel="icon" href="/assets/forge.svg">
-<link rel="stylesheet" href="/assets/story.css">
+<link rel="icon" href="assets/forge.svg">
+<link rel="stylesheet" href="assets/story.css">
 <style>
 main.wrap{max-width:980px;padding-bottom:48px}
-.top{height:68px}
-.top a:last-child{font-size:14px;color:var(--purple)}
+.top nav a:last-child{color:var(--purple)}
+#scope{border:0;padding:0 0 7px}
 h1{margin-bottom:8px}
 form{margin:22px 0}
 .composer{background:white;border-radius:20px;box-shadow:0 5px 16px #342f6910;border:1px solid #d5d3eb;padding:18px}
@@ -17,7 +17,7 @@ textarea{display:block;width:100%;font:17px/1.5 "Segoe UI",sans-serif;resize:ver
 .actions p,.suggestions{color:var(--muted);font-size:14px}
 .suggestions{margin:14px 0}
 .suggestions button,#again,#cancel{font-size:14px;border:1px solid #dad9ea;background:white;padding:9px 14px;border-radius:12px}
-#world{height:240px}
+#world{height:clamp(210px,28vh,295px)}
 .agent{display:flex;justify-content:center;align-items:center}
 #activity{padding:20px 24px}
 #activity h2{margin-bottom:5px}
@@ -28,8 +28,13 @@ iframe{width:100%;height:500px;background:white;border-radius:16px;border:1px so
 #download:hover{color:white;background:#5838cf}
 #alert{color:#8f3415;margin-top:12px}
 #cancel{color:#b53243}
-@media(max-width:650px){
- .top{flex-wrap:nowrap}.top a:last-child{font-size:12px}
+#elapsed{float:right;color:var(--muted);font-variant-numeric:tabular-nums}
+#output h2,li{overflow-wrap:anywhere}
+#start:disabled{opacity:.55}
+#output{scroll-margin:20px}
+textarea:focus-visible{outline:2px solid var(--purple)!important}
+@media(max-width:800px){
+ .top nav a{font-size:13px}
  #world{height:196px}.agent canvas{height:auto;width:80%}
  .suggestions button{font-size:12px;padding:8px}.suggestions{gap:6px}
  .primary{padding:12px 14px}.actions p{font-size:12px}
@@ -37,14 +42,17 @@ iframe{width:100%;height:500px;background:white;border-radius:16px;border:1px so
 }
 </style></head>
 <body>
-<header><div class="top wrap"><a class="brand" href="/"><canvas id="mark" width="32" height="32"></canvas>HordeForge</a><a href="http://127.0.0.1:8794/">Past run →</a></div></header>
+<header><div class="top wrap"><a class="brand" href="../"><canvas id="mark" width="32" height="32"></canvas>HordeForge</a>
+<nav aria-label="Explore"><a href="../#story">Project</a><a href="../#agents">Team</a><a href="../#results">Results</a><a class="create-link" href="./" aria-current="page">App studio</a></nav>
+<button id="motion" aria-pressed="true">Motion on</button></div></header>
 <main class="wrap">
+<small id="scope">Local demo · Outside the BAND run</small>
 <h1>What should we build?</h1>
-<p>Describe a tracker, checklist, number log or notebook. Your team will build a small app that runs in your browser.</p>
+<p>Choose an example or describe an expense tracker, checklist, number log or notebook.</p>
 <form>
 <div class="composer">
 <textarea aria-label="Describe your app" placeholder="Build a green expense tracker in euros for my daily spending…" maxlength="400" minlength="3" required rows="2"></textarea>
-<div class="actions"><p>Local AI · No cloud calls</p><button id="start" class="primary">Start Agents ▶</button><button type="button" id="cancel" hidden>Stop build</button></div>
+<div class="actions"><p>Runs locally · <span id="limit">0 / 400</span></p><button id="start" class="primary">Start Agents ▶</button><button type="button" id="cancel" hidden>Stop build</button></div>
 </div>
 <div class="suggestions">Try one
 <button type="button" data-task="Build a green daily expense tracker in euros with food, travel and shopping categories.">Expense tracker</button>
@@ -56,8 +64,9 @@ iframe{width:100%;height:500px;background:white;border-radius:16px;border:1px so
 <div class="theater">
 <div id="world"><canvas id="valley" width="432" height="140" aria-hidden="true"></canvas><div id="cast"></div></div>
 <div id="activity">
+<span id="elapsed" hidden></span>
 <div role="status"><h2 id="phase">Your team is ready</h2>
-<p id="update">One local model plans and designs your app. A browser test checks the finished work.</p></div>
+<p id="update">One local AI model adapts a template. Chrome tests the app before you download it.</p></div>
 <details hidden><summary>Build history</summary><ol></ol></details>
 </div></div>
 <div id="output" hidden>
@@ -65,9 +74,14 @@ iframe{width:100%;height:500px;background:white;border-radius:16px;border:1px so
 <p>Try it below. Extract the ZIP and open index.html to save your own entries.</p>
 <iframe title="App preview" sandbox="allow-scripts allow-forms"></iframe>
 </div></main>
-<script src="/assets/landscape.js"></script>
+<script src="assets/landscape.js"></script>
 <script>
 const $=s=>document.querySelector(s)
+if(location.pathname==='/'){
+  for(const a of document.querySelectorAll('header a:not([aria-current])')){
+    a.href='http://127.0.0.1:8794/'+a.hash
+  }
+}
 const roles=['Planner','Builder','Checker']
 for(const [index,name] of roles.entries()){
   const actor=document.createElement('div')
@@ -81,11 +95,24 @@ for(const [index,name] of roles.entries()){
   actor.append(tag,portrait)
   $('#cast').append(actor)
 }
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('still')
+function motion(on){
+  document.body.classList.toggle('still',!on)
+  $('#motion').textContent=on?'Motion on':'Motion off'
+  $('#motion').setAttribute('aria-pressed',String(on))
+}
+motion(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+$('#motion').onclick=()=>motion(document.body.classList.contains('still'))
 let key='',timer
 const task=$('textarea')
+function count(){
+  $('#limit').textContent=task.value.length+' / 400'
+  $('#start').disabled=task.value.trim().length<3
+}
+task.oninput=count
+count()
 const headers={'Content-Type':'application/json','X-Workshop':'local'}
 function busy(value){
+  $('#elapsed').hidden=!value
   $('#cancel').hidden=!value
   $('#start').hidden=value
   task.disabled=value
@@ -93,6 +120,9 @@ function busy(value){
 }
 function reset(){
   clearTimeout(timer)
+  sessionStorage.removeItem('job')
+  sessionStorage.removeItem('started')
+  sessionStorage.removeItem('prompt')
   $('#output').hidden=true
   $('iframe').removeAttribute('srcdoc')
   $('details').hidden=true
@@ -101,13 +131,14 @@ function reset(){
   document.querySelectorAll('.agent').forEach(el=>el.classList.remove('active'))
 }
 for(const button of document.querySelectorAll('[data-task]')){
-  button.onclick=()=>{task.value=button.dataset.task;task.focus()}
+  button.onclick=()=>{task.value=button.dataset.task;count();task.focus()}
 }
 async function poll(){
   try{
-    const response=await fetch('/jobs/'+key,{signal:AbortSignal.timeout(4000)})
+    const response=await fetch('jobs/'+key,{signal:AbortSignal.timeout(4000)})
     if(response.status===404){
       sessionStorage.removeItem('job')
+      reset()
       busy(false)
       $('#phase').textContent='Build expired'
       $('#update').textContent='Start a new task to rebuild it.'
@@ -120,9 +151,13 @@ async function poll(){
     const latest=job.events.at(-1)
     busy(working)
     document.querySelectorAll('.agent').forEach((el,i)=>el.classList.toggle('active',working&&latest?.role===roles[i]))
-    $('#phase').textContent=working?(latest?.role||'Team')+' is working…':
+    const seconds=Math.floor((Date.now()-Number(sessionStorage.getItem('started')||Date.now()))/1000)
+    $('#elapsed').textContent=Math.max(0,seconds)+'s'
+    const phase=working?(latest?.role||'Team')+' is working…':
       ({ready:'Your app is ready',failed:'Build stopped',unsupported:'Outside the supported app types',cancelled:'Build cancelled'})[job.state]
-    $('#update').textContent=job.state==='cancelled'?'Change your task and try again.':latest?.text||'Starting…'
+    if($('#phase').textContent!==phase)$('#phase').textContent=phase
+    const update=job.state==='cancelled'?'Change your task and try again.':latest?.text||'Starting…'
+    if($('#update').textContent!==update)$('#update').textContent=update
     for(const entry of job.events.slice($('ol').children.length)){
       const li=document.createElement('li')
       li.textContent=entry.role+' · '+entry.text
@@ -133,7 +168,7 @@ async function poll(){
     if(job.state==='ready'){
       $('#title').textContent=job.title
       $('iframe').srcdoc=job.html
-      $('#download').href='/jobs/'+key+'/download'
+      $('#download').href='jobs/'+key+'/download'
       $('#output').hidden=false
       $('#output').scrollIntoView({behavior:document.body.classList.contains('still')?'instant':'smooth'})
     }
@@ -151,9 +186,11 @@ $('form').onsubmit=async e=>{
   $('#phase').textContent='Starting your team…'
   $('#update').textContent='Connecting to the local builder.'
   try{
-    const res=await fetch('/jobs',{method:'POST',headers,body:JSON.stringify({task:task.value})})
+    const res=await fetch('jobs',{method:'POST',headers,body:JSON.stringify({task:task.value}),signal:AbortSignal.timeout(10000)})
     if(!res.ok)throw Error(res.status===409?'Another build is running. Please try again shortly.':'Cannot start this task.')
     key=(await res.json()).id
+    sessionStorage.setItem('prompt',task.value)
+    sessionStorage.setItem('started',Date.now())
     sessionStorage.setItem('job',key)
     $('#world').scrollIntoView({block:'nearest'})
     poll()
@@ -165,7 +202,7 @@ $('form').onsubmit=async e=>{
 }
 $('#cancel').onclick=async()=>{
   try{
-    const res=await fetch('/jobs/'+key,{method:'DELETE',headers})
+    const res=await fetch('jobs/'+key,{method:'DELETE',headers})
     if(!res.ok)throw Error()
   }catch{$('#alert').textContent='Could not stop the job. Check your connection.'}
 }
@@ -173,6 +210,7 @@ $('#again').onclick=()=>{
   sessionStorage.removeItem('job')
   reset()
   task.value=''
+  count()
   task.focus()
   $('#phase').textContent='Your team is ready'
   $('#update').textContent='Describe the next app you want to build.'
@@ -180,6 +218,8 @@ $('#again').onclick=()=>{
 }
 if(sessionStorage.getItem('job')){
   key=sessionStorage.getItem('job')
+  task.value=sessionStorage.getItem('prompt')||''
+  count()
   busy(true)
   poll()
 }

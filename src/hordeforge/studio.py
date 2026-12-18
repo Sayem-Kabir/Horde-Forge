@@ -3,6 +3,7 @@ import asyncio
 import io
 import json
 import os
+import re
 from pathlib import Path
 import secrets
 import sys
@@ -33,20 +34,23 @@ def project(config):
 
 def review(config, task):
     fixes = {}
-    groups = list(dict.fromkeys(x.strip() for x in config["categories"] if x.strip()))
-    if len(groups) != 3:
+    groups = list({x.strip().casefold():x.strip() for x in config["categories"] if x.strip()}.values())
+    if len(groups) != 3 or groups != config["categories"]:
         fixes["categories"] = list(dict.fromkeys(groups + ["Other", "Personal", "Work"]))[:3]
     for key in ("entry", "title"):
         if not config[key].strip():
             fixes[key] = "entry" if key == "entry" else "My project"
     for name, color in COLORS.items():
-        if name in task.lower().split() and config["color"] != color:
+        if re.search(rf"\b{name}\b", task.lower()) and config["color"] != color:
             fixes["color"] = color
     if config["type"] == "money":
         for unit, names in {"EUR":["euro","€"], "USD":["usd","dollar","$"],
                             "HUF":["huf","forint"], "GBP":["gbp","£"]}.items():
-            if any(name in task.lower() for name in names+[unit.lower()]) and config["unit"] != unit:
-                fixes["unit"] = unit
+            if any(re.search(r"(?<!\w)" + re.escape(name) + r"s?(?!\w)", task.lower())
+                   for name in names+[unit.lower()]):
+                if config["unit"] != unit:
+                    fixes["unit"] = unit
+                break
     return fixes
 
 
@@ -74,7 +78,7 @@ async def check(html, kind):
             if await page.locator("article").count():
                 raise ValueError("Search")
             await page.fill("#search", "")
-            await page.click("article button")
+            await page.click("article .remove")
             if errors or await page.locator("article").count():
                 raise ValueError("Delete")
         finally:

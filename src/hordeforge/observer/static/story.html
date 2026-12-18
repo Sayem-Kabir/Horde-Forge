@@ -10,21 +10,21 @@
 <script defer src="/story.js"></script>
 </head>
 <body>
-<a class="create-link" href="http://127.0.0.1:8795/">＋ Create your own app →</a>
 <header><div class="wrap top">
 <a class="brand" href="#story"><canvas width="32" height="32" id="mark"></canvas>HordeForge</a>
 <nav aria-label="Explore">
-<a href="#story" data-icon="screen">Walkthrough</a>
-<a href="#agents" data-icon="team">Agents</a>
+<a href="#story" data-icon="screen">Project</a>
+<a href="#agents" data-icon="team">Team</a>
 <a href="#results" data-icon="chart">Results</a>
+<a class="create-link" hidden data-icon="build">App studio</a>
 </nav>
 <button id="motion" data-icon="motion">Motion on</button>
 </div></header>
 <div class="wrap" id="connection" role="status">Connecting to the observer…</div>
 <main class="wrap" hidden>
 <section id="story">
-<div class="intro"><h1>Agent workshop</h1><span class="badge" data-icon="history">Run replay</span></div>
-<p>Watch three AI agents build a tool that spots vulnerable software and suggests safe upgrades.</p>
+<div class="intro"><h1>How three agents built Exposure</h1><span class="badge" data-icon="history">Run replay</span></div>
+<p>One human gave the task. Three AI agents built and tested a tool that helps teams decide which software to upgrade first.</p>
 <div class="theater">
 <div id="world">
 <canvas id="valley" aria-hidden="true" width="432" height="140"></canvas>
@@ -36,19 +36,21 @@
 <button id="play"></button>
 <button id="next" aria-label="Next step" data-icon="next"></button>
 </div></div></div>
-<div class="row"><h2>Run timeline</h2><span data-icon="clock">24 min 52 sec</span></div>
+<div class="row"><h2>Jump to a step</h2><span data-icon="clock">24 min 52 sec</span></div>
 <div id="steps" role="group" aria-label="Jump to step"></div>
 </section>
 <section id="agents" hidden><h1>Meet the agents</h1><p>Each agent had a separate job. Pick one to see their work.</p><div id="team"></div></section>
-<section id="results" hidden><h1>What did they build?</h1>
-<p>A tool that helps teams decide which software to upgrade first.</p>
-<div class="box"><h2>See it in action</h2><p>Example from a test of the finished tool</p>
+<section id="results" hidden><h1>Exposure passed Stage 1</h1>
+<p>Eight public tests passed. The independent checker also caught two problems those tests missed.</p>
+<div class="box" id="sample"><h2>Can billing safely upgrade?</h2><p>Recorded Docker responses · Sample billing data</p>
+<ol id="journey"><li>Find the risk</li><li>Pick a fix</li><li>Verify the scan</li></ol>
 <div id="example"></div><button class="primary" id="demo"></button></div>
-<div class="box"><h2>Stage 1 results</h2>
+<div class="box" id="proof"><h2>Verification</h2>
 <div class="stats"><div><strong>8 / 8</strong>Public checks passed</div><div><strong>2</strong>Extra problems fixed</div><div><strong>180,000</strong>Risks restored after restart</div></div>
-<details><summary>Verification details</summary><p>The checker tested the code directly. Separate Docker tests confirmed the fixes over HTTP and verified recovery after a forced restart. The Stage 2 probe failed. Stages 2–4 remain unclaimed.</p><p>Exposure · Stage 1 · Revision 62422be · No hidden score available</p></details>
+<p id="scope">The Stage 2 probe failed. Stages 2–4 remain unclaimed.</p>
+<details><summary>How we checked the repair</summary><p>The first version accepted a broken page request and an invalid saved history. After one repair, both were rejected and saved data stayed intact. An independent Docker test confirmed the result.</p><p>Exposure · Stage 1 · Revision 62422be · No hidden score available</p></details>
 </div></section>
-<footer><span id="source">Exposure · Stage 1 · 17 Dec 2026</span><a href="/control" data-icon="sliders">Technical view</a></footer>
+<footer><span id="source">Exposure · Stage 1 · 17 Dec 2026</span><a id="more" href="#results">Explore results →</a></footer>
 </main>
 <dialog aria-labelledby="name"><button id="close" aria-label="Close" data-icon="close"></button><div id="bio"></div></dialog>
 </body></html>

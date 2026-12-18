@@ -17,7 +17,7 @@ def workshop(tmp_path):
     reports = tmp_path / "clone-check/stage-1"
     reports.mkdir(parents=True)
     raw = json.dumps(dict(revision=REVISION, track="exposure", mode="isolated",
-                          state="completed", checks={"1": {"passed": 8, "collected": 8}},
+                          state="completed", stages={"1":"pass"}, checks={"1": {"passed": 8, "collected": 8}},
                           probe={"status": "fail"})).encode()
     (reports / "report.json").write_bytes(raw)
     manifest = dict(revision=REVISION, track="exposure", public_passed=8,
@@ -41,6 +41,19 @@ def test_archive_integrity(tmp_path, workshop):
         assert client.post(url + "/billing").status_code == 405
         (tmp_path / "clone-check/stage-1/report.json").write_bytes(b"{}")
         assert client.get(url).status_code == 503
+
+
+def test_partial_results_never_show_a_pass(tmp_path, workshop):
+    report = tmp_path / "clone-check/stage-1/report.json"
+    data = json.loads(report.read_bytes())
+    data["checks"]["1"]["collected"] = 10
+    report.write_text(json.dumps(data))
+    path = tmp_path / "package/evidence/manifest.json"
+    manifest = json.loads(path.read_bytes())
+    manifest["clone_check"]["report_sha256"] = hashlib.sha256(report.read_bytes()).hexdigest()
+    path.write_text(json.dumps(manifest))
+    with TestClient(workshop, base_url="http://localhost") as client:
+        assert client.get("/api/v1/workshop").status_code == 503
 
 
 def test_workshop_home(tmp_path):

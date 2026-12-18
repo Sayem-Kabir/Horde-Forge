@@ -14,6 +14,11 @@ button{color:white;background:var(--brand);font-weight:600;cursor:pointer;border
 input[type=checkbox]{accent-color:var(--brand);width:22px;height:22px}
 #text,#search,article div{flex:1 1 155px;overflow-wrap:anywhere}#amount{width:125px}
 article button{background:#fff0f2;color:#952448;font-size:14px}
+article .edit,#discard,#undo{background:#ebeef8;color:#292d50}
+article .remove{order:1}
+#undo{margin-top:10px}
+h1,article strong,header strong{overflow-wrap:anywhere;max-width:100%}
+[hidden]{display:none!important}
 small,p{color:#626679}header strong{font-size:22px}.filters{margin:22px 0 14px}
 @media(max-width:500px){form>*{flex:1 1 100%!important}article div{flex-basis:50%}}
 </style></head>
@@ -24,11 +29,11 @@ small,p{color:#626679}header strong{font-size:22px}.filters{margin:22px 0 14px}
 <input id="amount" type="number" step=".01" min=".01" max="999999999" aria-label="Amount">
 <select id="group" aria-label="Category"></select>
 <input type="date" id="date" required aria-label="Date">
-<button id="add">Add</button>
+<button id="add">Add</button><button type="button" id="discard" hidden>Cancel edit</button>
 </form>
 <div class="filters"><input id="search" placeholder="Search entries" aria-label="Search">
 <select id="filter" aria-label="Filter by category"><option value="">All categories</option></select></div>
-<section></section><small id="save"></small>
+<section></section><button id="undo" hidden>Undo delete</button><p><small id="save"></small></p>
 </main>
 <script>
 const config=__CONFIG__
@@ -46,9 +51,11 @@ for(const group of config.categories){
   $('#filter').add(new Option(group,group))
 }
 const key='workshop-'+config.id
-let items=[]
+let items=[], editing=null, removed=null
 try{
-  items=JSON.parse(localStorage.getItem(key)||'[]')
+  const saved=JSON.parse(localStorage.getItem(key)||'[]')
+  if(!Array.isArray(saved)||!saved.every(x=>typeof x?.text==='string'&&Number.isFinite(x.amount)))throw Error()
+  items=saved
   $('#save').textContent='Saved in this browser on this device.'
 }catch{$('#save').textContent='Preview only. Download the app to keep your entries.'}
 function save(){
@@ -62,7 +69,7 @@ function quantity(value){
 function render(){
   const view=items.filter(x=>(!$('#filter').value||x.category===$('#filter').value)
     &&x.text.toLowerCase().includes($('#search').value.toLowerCase()))
-  $('#total').textContent=numeric?'Total · '+quantity(view.reduce((sum,x)=>sum+x.amount,0)):
+  $('#total').textContent=numeric?'Total · '+quantity(view.reduce((sum,x)=>sum+Math.round(x.amount*100),0)/100):
     checklist?view.filter(x=>x.done).length+' / '+view.length+' done':view.length+' entries'
   const list=$('section')
   list.replaceChildren()
@@ -90,18 +97,61 @@ function render(){
       row.append(value)
     }
     const remove=document.createElement('button')
+    remove.className='remove'
     remove.textContent='Delete'
-    remove.onclick=()=>{items=items.filter(item=>item!==x);save()}
-    row.append(remove)
+    remove.onclick=()=>{
+      if(editing===x)resetForm()
+      removed={x,index:items.indexOf(x)}
+      items.splice(removed.index,1)
+      $('#undo').hidden=false
+      save()
+    }
+    const edit=document.createElement('button')
+    edit.className='edit'
+    edit.textContent='Edit'
+    edit.onclick=()=>{
+      editing=x
+      $('#text').value=x.text
+      $('#date').value=x.date
+      $('#group').value=x.category
+      if(numeric)$('#amount').value=x.amount
+      $('#add').textContent='Save'
+      $('#discard').hidden=false
+      $('#text').focus()
+    }
+    row.append(remove,edit)
     list.append(row)
   }
 }
+function resetForm(){
+  editing=null
+  $('form').reset()
+  $('#date').valueAsDate=new Date(Date.now()-new Date().getTimezoneOffset()*60000)
+  $('#add').textContent='Add'
+  $('#discard').hidden=true
+  $('#text').setCustomValidity('')
+}
+$('#discard').onclick=resetForm
+$('#undo').onclick=()=>{
+  items.splice(removed.index,0,removed.x)
+  $('#undo').hidden=true
+  removed=null
+  save()
+}
+$('#text').oninput=()=>$('#text').setCustomValidity('')
 $('form').onsubmit=e=>{
   e.preventDefault()
   const text=$('#text').value.trim()
-  if(!text)return
-  items.unshift({text,amount:Number($('#amount').value),category:$('#group').value,date:$('#date').value,done:false})
-  $('#text').value=$('#amount').value=$('#search').value=$('#filter').value=''
+  if(!text){
+    $('#text').setCustomValidity('Enter a description.')
+    $('#text').reportValidity()
+    return
+  }
+  const entry={text,amount:Number($('#amount').value),category:$('#group').value,date:$('#date').value}
+  if(editing)Object.assign(editing,entry)
+  else items.unshift({...entry,done:false})
+  resetForm()
+  $('#search').value=$('#filter').value=''
   save()
 }
 $('#search').oninput=$('#filter').onchange=render

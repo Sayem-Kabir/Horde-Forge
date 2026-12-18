@@ -41,7 +41,9 @@ def archive(root):
         raise ValueError()
     times = [datetime.fromisoformat(e["utc"]) for e in events]
     checks = report["checks"]["1"]
-    if times != sorted(times) or checks["passed"] != manifest["public_passed"]:
+    if (times != sorted(times) or len(set(times)) != len(times)
+            or not (checks["passed"] == checks["collected"] == manifest["public_passed"] == 8)
+            or report["stages"].get("1") != "pass"):
         raise ValueError()
     return Archive(times=times, revision=REVISION, passed=checks["passed"],
                    total=checks["collected"], probe_failed=report["probe"]["status"] == "fail")

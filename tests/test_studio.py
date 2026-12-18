@@ -24,6 +24,15 @@ def test_review_and_escape():
     assert design["title"] not in studio.project(design)
 
 
+def test_currency_and_theme_match_complete_words():
+    assert review_changes("blue, for a European trip in USD") == {"color", "unit"}
+    assert not review_changes("green European trip")
+
+
+def review_changes(task):
+    return set(studio.review(config(), task))
+
+
 def test_private_jobs(monkeypatch):
     async def fixture_build(job, task):
         if task == "wait":

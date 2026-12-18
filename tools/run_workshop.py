@@ -70,23 +70,39 @@ def scan(request, day, version):
         {"package": "lib", "version": version}]}, "scan")
 
 
+def showcase(root, sample=None):
+    # Keep the optional local builder outside the observer's read-only API.
+    from starlette.applications import Starlette
+    from starlette.routing import Mount
+    from hordeforge.studio import create_studio
+
+    observer = create_app(root / "phase1/projection", None, archive_root=root / "phase7",
+                          sample=sample, studio=True)
+    return Starlette(routes=[Mount("/studio", app=create_studio()), Mount("/", app=observer)])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8794)
+    parser.add_argument("--studio", action="store_true", help="Include the separate local app builder")
+    parser.add_argument("--recorded", action="store_true", help="Use the captured billing sample without Docker")
     args = parser.parse_args()
     root = Path(os.getenv("LOCALAPPDATA", Path.home())) / "HordeForge"
     archive(root / "phase7")
     with ExitStack() as stack:
-        before = instance(stack)
-        after = instance(stack)
-        plan = before("/plans", {"day": 8, "slots": 1})
-        scan(after, 8, plan["plan"]["upgrades"][0]["version"])
+        sample = None
+        if not args.recorded:
+            before = instance(stack)
+            after = instance(stack)
+            plan = before("/plans", {"day": 8, "slots": 1})
+            scan(after, 8, plan["plan"]["upgrades"][0]["version"])
 
-        def sample():
-            return before("/exposures"), plan, after("/summary")
+            def sample():
+                return before("/exposures"), plan, after("/summary")
 
-        billing(*sample(), connected=True)
-        app = create_app(root / "phase1/projection", None, archive_root=root / "phase7", sample=sample)
+            billing(*sample(), connected=True)
+        app = showcase(root, sample) if args.studio else create_app(
+            root / "phase1/projection", None, archive_root=root / "phase7", sample=sample)
         uvicorn.run(app, host="127.0.0.1", port=args.port, access_log=False)
 
 

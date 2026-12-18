@@ -56,11 +56,21 @@ function bio(i){
   const [name,role,desc]=agents[i]
   $('#bio').innerHTML='<h2 id="name">'+name+'</h2><p>'+desc+'</p><small>Recorded as '+role+'</small>'
   $('#bio').prepend(portrait(i))
+  if(!steps.some(([actor])=>actor===i)){
+    const empty=document.createElement('p')
+    empty.textContent='No handoffs recorded for this role.'
+    $('#bio').append(empty)
+  }
   steps.forEach(([actor,key,label,title],j)=>{
     if(actor!==i)return
     const action=document.createElement('button')
     action.innerHTML=icon(key)+title+' →'
-    action.onclick=()=>{$('dialog').close();location.hash='story';seek(j);$('#play').focus()}
+    action.onclick=()=>{
+      $('dialog').close()
+      location.hash='story'
+      seek(j)
+      requestAnimationFrame(()=>$('#steps').children[j].focus({preventScroll:true}))
+    }
     $('#bio').append(action)
   })
   stop()
@@ -153,6 +163,10 @@ const demo=[
   ['No open risks','The next scan confirms billing uses version 1.10.0. The tool clears the warning.','Try again']
 ]
 function example(i){
+  document.querySelectorAll('#journey li').forEach((el,j)=>{
+    el.setAttribute('aria-current',i===j?'step':'false')
+    el.classList.toggle('done',j<i)
+  })
   const [title,line,label]=demo[i]
   const heading=document.createElement('strong')
   heading.textContent=title
@@ -169,13 +183,18 @@ function route(){
   stop()
   document.querySelectorAll('section').forEach(el=>el.hidden=el!==$(hash))
   document.querySelectorAll('nav a').forEach(el=>el.setAttribute('aria-current',el.hash===hash?'page':'false'))
-  if(hash==='#results' && !offline && !runId)loadBilling(0)
+  if(!runId){
+    $('#more').href=hash==='#results'?'#story':'#results'
+    $('#more').textContent=hash==='#results'?'Back to project →':'Explore results →'
+    if(hash==='#results' && !offline)loadBilling(0)
+    if(hash!=='#results')++billingRequest
+  }
   requestAnimationFrame(()=>window.scrollTo(0,0))
 }
 window.addEventListener('hashchange',route)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 // The file export is deliberately independent of the loopback observer.
-const offline=location.protocol==='file:'
+const offline=document.body.hasAttribute('data-export')||location.protocol==='file:'
 let runId=null, previous='', billingRequest=0
 async function get(path){
   const res=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(3500)})
@@ -218,7 +237,7 @@ function exposure(data){
   $('#results details p:last-child').textContent='Exposure · Stage 1 · Revision '+data.revision.slice(0,7)+' · No hidden score available'
   $('#source').textContent='Exposure · Stage 1 · '+new Date(data.times[0]).toLocaleDateString('en-GB',{timeZone:'UTC'})
   $('.badge').innerHTML=icon('history')+'Run replay'
-  $('#results details p').textContent='The checker tested the code directly. Separate Docker tests confirmed both fixes and recovery after a forced restart.'+(data.probe_failed?' The Stage 2 probe failed.':'')+' Stages 2–4 remain unclaimed.'
+  $('#scope').textContent=(data.probe_failed?'The Stage 2 probe failed. ':'')+'Stages 2–4 remain unclaimed.'
 }
 const actions={
   Assigned:['plan','Plan','Work assigned','The planner divided the task between the builder and checker.'],
@@ -233,6 +252,9 @@ const actions={
 function selectedRun(data){
   const mode=data.mode
   const label=({mock:'MOCK',preflight:'Preflight',replay:'Practice replay',check:'Practice check',release:'Practice release'})[mode]
+  $('#story h1').textContent='Agent workshop'
+  $('#more').href='/control'
+  $('#more').textContent='Technical view →'
   const events=data.events||[]
   steps=events.map(e=>[agents.findIndex(a=>a[1]===e.actor),...actions[e.action]])
   const status=data.state||data.status||events.at(-1)?.action||'Inputs captured'
@@ -261,7 +283,11 @@ function selectedRun(data){
 }
 async function refresh(){
   try{
-    const {run}=await get('/run.json')
+    const {run,studio}=await get('/run.json')
+    if(!run && (studio || location.port==='8794')){
+      $('.create-link').href=studio?'/studio/':'http://127.0.0.1:8795/'
+      $('.create-link').hidden=false
+    }
     if(previous && run!==runId){location.reload();return}
     const data=await get(run?'/api/v1/runs/'+encodeURIComponent(run)+'/snapshot':'/api/v1/workshop')
     if(run && data.run!==run)throw Error()
@@ -282,17 +308,28 @@ async function refresh(){
     if(recovering && !run && !$('#results').hidden)loadBilling(0)
     $('#connection').textContent=''
   }catch(error){
-    if(previous)stop()
+    if(previous){
+      stop()
+      ++billingRequest
+      $('#demo').disabled=true
+    }
     $('#connection').textContent=previous?'Disconnected · Showing the last saved view. Retrying…':'Run unavailable · Retrying…'
     if(error.message==='404' && !previous){
-      $('#connection').innerHTML='Observer needs a restart · <a href="http://127.0.0.1:8794/">Open connected workshop →</a>'
+      $('#connection').textContent='This observer has no workshop data. Select a saved run or open the offline replay.'
+    }else if(!previous){
+      $('#connection').textContent='The local run could not be verified. Check the observer and archive. Retrying…'
     }
   }finally{
     setTimeout(refresh,3000)
   }
 }
 if(offline){
-  $('#connection').innerHTML='Offline replay · <a href="http://127.0.0.1:8794/">Open connected workshop →</a>'
+  $('#connection').textContent=''
+  $('.badge').innerHTML=icon('history')+'Offline replay'
+  if(document.body.dataset.local){
+    $('.create-link').href='http://127.0.0.1:8795/'
+    $('.create-link').hidden=false
+  }
   timeline()
   example(0)
   $('main').hidden=false
