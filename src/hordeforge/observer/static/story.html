@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HordeForge · Agent workshop</title>
+<link rel="icon" href="/forge.svg">
+<link rel="stylesheet" href="/story.css">
+<script defer src="/landscape.js"></script>
+<script defer src="/story.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="#story"><canvas width="32" height="32" id="mark"></canvas>HordeForge</a>
+<nav aria-label="Explore">
+<a href="#story" data-icon="screen">Walkthrough</a>
+<a href="#agents" data-icon="team">Agents</a>
+<a href="#results" data-icon="chart">Results</a>
+</nav>
+<button id="motion" data-icon="motion">Motion on</button>
+</div></header>
+<main class="wrap">
+<section id="story">
+<div class="intro"><h1>Agent workshop</h1><span class="badge" data-icon="history">Run replay</span></div>
+<p>Watch three AI agents build a tool that spots vulnerable software and suggests safe upgrades.</p>
+<div class="theater">
+<div id="world">
+<canvas id="valley" aria-hidden="true" width="432" height="140"></canvas>
+<div id="cast"></div>
+</div>
+<div class="caption"><div id="narration" aria-live="polite"><small id="count"></small><h2 id="heading"></h2><p id="line"></p></div>
+<div class="controls">
+<button id="prev" aria-label="Previous step" data-icon="back"></button>
+<button id="play"></button>
+<button id="next" aria-label="Next step" data-icon="next"></button>
+</div></div></div>
+<div class="row"><h2>Run timeline</h2><span data-icon="clock">24 min 52 sec</span></div>
+<div id="steps" role="group" aria-label="Jump to step"></div>
+</section>
+<section id="agents" hidden><h1>Meet the agents</h1><p>Each agent had a separate job. Pick one to see their work.</p><div id="team"></div></section>
+<section id="results" hidden><h1>What did they build?</h1>
+<p>A tool that helps teams decide which software to upgrade first.</p>
+<div class="box"><h2>See it in action</h2><p>Example from a test of the finished tool</p>
+<div id="example"></div><button class="primary" id="demo"></button></div>
+<div class="box"><h2>Stage 1 results</h2>
+<div class="stats"><div><strong>8 / 8</strong>Public checks passed</div><div><strong>2</strong>Extra problems fixed</div><div><strong>180,000</strong>Risks restored after restart</div></div>
+<details><summary>Verification details</summary><p>The checker tested the code directly. Separate Docker tests confirmed the fixes over HTTP and verified recovery after a forced restart. The Stage 2 probe failed. Stages 2–4 remain unclaimed.</p><p>Exposure · Stage 1 · Revision 62422be · No hidden score available</p></details>
+</div></section>
+<footer>Exposure · Stage 1 · 17 Dec 2026<a href="/control" data-icon="sliders">Technical view</a></footer>
+</main>
+<dialog aria-labelledby="name"><button id="close" aria-label="Close" data-icon="close"></button><div id="bio"></div></dialog>
+</body></html>

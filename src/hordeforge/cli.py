@@ -16,7 +16,7 @@ def main():
     commands.add_parser("open-release")
     commands.add_parser("test-release").add_argument("run")
     obs = commands.add_parser("observe")
-    obs.add_argument("--run-id", help="Omit to show an empty workspace")
+    obs.add_argument("--run-id", help="Omit to show the agent walkthrough")
     obs.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     if args.command in ("open-release","test-release"):

@@ -141,11 +141,15 @@ def create_app(public, run):
 
     @app.get("/")
     def home():
+        return FileResponse(STATIC / ("index.html" if run else "story.html"))
+
+    @app.get("/control")
+    def control():
         return FileResponse(STATIC / "index.html")
 
     @app.get("/{asset}")
     def assets(asset: str):
-        if asset not in ("app.js", "styles.css", "forge.svg"):
+        if asset not in ("app.js", "styles.css", "forge.svg", "story.css", "story.js", "landscape.js"):
             raise HTTPException(404)
         return FileResponse(STATIC / asset)
     return app

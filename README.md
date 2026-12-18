@@ -30,7 +30,16 @@ Chrome. Run the tests from the project root.
     uv run python -m pytest -q
     uv run hf observe --port 8772
 
-With no run selected, the loopback observer displays an empty workspace.
+Open http://127.0.0.1:8772/ to play the six-step Agent workshop. It summarizes
+the recorded Exposure Stage 1 run. Select a robot to see its work or open
+Results to explore a billing upgrade example. Playback is local and read-only.
+The technical workspace is available at /control. Selecting a run ID keeps
+the original observer as the home page.
+
+For a standalone copy, run `uv run python tools/export_workshop.py workshop.html`
+and open the file in a browser. Set `HF_BROWSER=chrome` to include the walkthrough
+browser test in pytest.
+
 To see the local practice release on the original development machine, use
 the following command instead and open http://127.0.0.1:8772/.
 
