@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HordeForge · Create an app</title>
+<link rel="icon" href="/assets/forge.svg">
+<link rel="stylesheet" href="/assets/story.css">
+<style>
+main.wrap{max-width:980px;padding-bottom:48px}
+.top{height:68px}
+.top a:last-child{font-size:14px;color:var(--purple)}
+h1{margin-bottom:8px}
+form{margin:22px 0}
+.composer{background:white;border-radius:20px;box-shadow:0 5px 16px #342f6910;border:1px solid #d5d3eb;padding:18px}
+.composer:focus-within{border-color:var(--purple)}
+textarea{display:block;width:100%;font:17px/1.5 "Segoe UI",sans-serif;resize:vertical;min-height:65px;border:0;outline:none!important;color:var(--ink);background:transparent}
+.actions,.suggestions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.actions{justify-content:space-between;margin-top:12px}
+.actions p,.suggestions{color:var(--muted);font-size:14px}
+.suggestions{margin:14px 0}
+.suggestions button,#again,#cancel{font-size:14px;border:1px solid #dad9ea;background:white;padding:9px 14px;border-radius:12px}
+#world{height:240px}
+.agent{display:flex;justify-content:center;align-items:center}
+#activity{padding:20px 24px}
+#activity h2{margin-bottom:5px}
+details{margin-top:12px;color:var(--muted)}
+li{margin:5px 0}
+iframe{width:100%;height:500px;background:white;border-radius:16px;border:1px solid var(--line);margin-top:18px}
+#output{margin-top:24px}
+#download:hover{color:white;background:#5838cf}
+#alert{color:#8f3415;margin-top:12px}
+#cancel{color:#b53243}
+@media(max-width:650px){
+ .top{flex-wrap:nowrap}.top a:last-child{font-size:12px}
+ #world{height:196px}.agent canvas{height:auto;width:80%}
+ .suggestions button{font-size:12px;padding:8px}.suggestions{gap:6px}
+ .primary{padding:12px 14px}.actions p{font-size:12px}
+ .composer{padding:14px}textarea{font-size:16px}
+}
+</style></head>
+<body>
+<header><div class="top wrap"><a class="brand" href="/"><canvas id="mark" width="32" height="32"></canvas>HordeForge</a><a href="http://127.0.0.1:8794/">Past run →</a></div></header>
+<main class="wrap">
+<h1>What should we build?</h1>
+<p>Describe a tracker, checklist, number log or notebook. Your team will build a small app that runs in your browser.</p>
+<form>
+<div class="composer">
+<textarea aria-label="Describe your app" placeholder="Build a green expense tracker in euros for my daily spending…" maxlength="400" minlength="3" required rows="2"></textarea>
+<div class="actions"><p>Local AI · No cloud calls</p><button id="start" class="primary">Start Agents ▶</button><button type="button" id="cancel" hidden>Stop build</button></div>
+</div>
+<div class="suggestions">Try one
+<button type="button" data-task="Build a green daily expense tracker in euros with food, travel and shopping categories.">Expense tracker</button>
+<button type="button" data-task="Make a purple checklist for my weekly shopping.">Shopping list</button>
+<button type="button" data-task="Create a blue running distance log in km.">Fitness log</button>
+</div>
+</form>
+<p id="alert" role="alert"></p>
+<div class="theater">
+<div id="world"><canvas id="valley" width="432" height="140" aria-hidden="true"></canvas><div id="cast"></div></div>
+<div id="activity">
+<div role="status"><h2 id="phase">Your team is ready</h2>
+<p id="update">One local model plans and designs your app. A browser test checks the finished work.</p></div>
+<details hidden><summary>Build history</summary><ol></ol></details>
+</div></div>
+<div id="output" hidden>
+<div class="actions"><h2 id="title"></h2><div class="actions"><button id="again">New task</button><a id="download" class="primary">Download ZIP ↓</a></div></div>
+<p>Try it below. Extract the ZIP and open index.html to save your own entries.</p>
+<iframe title="App preview" sandbox="allow-scripts allow-forms"></iframe>
+</div></main>
+<script src="/assets/landscape.js"></script>
+<script>
+const $=s=>document.querySelector(s)
+const roles=['Planner','Builder','Checker']
+for(const [index,name] of roles.entries()){
+  const actor=document.createElement('div')
+  actor.className='agent'
+  const tag=document.createElement('span')
+  tag.textContent=name
+  const portrait=document.createElement('canvas')
+  portrait.width=portrait.height=32
+  portrait.setAttribute('aria-hidden','true')
+  robot(portrait,index)
+  actor.append(tag,portrait)
+  $('#cast').append(actor)
+}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('still')
+let key='',timer
+const task=$('textarea')
+const headers={'Content-Type':'application/json','X-Workshop':'local'}
+function busy(value){
+  $('#cancel').hidden=!value
+  $('#start').hidden=value
+  task.disabled=value
+  $('.suggestions').hidden=value
+}
+function reset(){
+  clearTimeout(timer)
+  $('#output').hidden=true
+  $('iframe').removeAttribute('srcdoc')
+  $('details').hidden=true
+  $('#alert').textContent=''
+  $('ol').replaceChildren()
+  document.querySelectorAll('.agent').forEach(el=>el.classList.remove('active'))
+}
+for(const button of document.querySelectorAll('[data-task]')){
+  button.onclick=()=>{task.value=button.dataset.task;task.focus()}
+}
+async function poll(){
+  try{
+    const response=await fetch('/jobs/'+key,{signal:AbortSignal.timeout(4000)})
+    if(response.status===404){
+      sessionStorage.removeItem('job')
+      busy(false)
+      $('#phase').textContent='Build expired'
+      $('#update').textContent='Start a new task to rebuild it.'
+      return
+    }
+    if(!response.ok)throw Error()
+    const job=await response.json()
+    $('#alert').textContent=''
+    const working=job.state==='building'
+    const latest=job.events.at(-1)
+    busy(working)
+    document.querySelectorAll('.agent').forEach((el,i)=>el.classList.toggle('active',working&&latest?.role===roles[i]))
+    $('#phase').textContent=working?(latest?.role||'Team')+' is working…':
+      ({ready:'Your app is ready',failed:'Build stopped',unsupported:'Outside the supported app types',cancelled:'Build cancelled'})[job.state]
+    $('#update').textContent=job.state==='cancelled'?'Change your task and try again.':latest?.text||'Starting…'
+    for(const entry of job.events.slice($('ol').children.length)){
+      const li=document.createElement('li')
+      li.textContent=entry.role+' · '+entry.text
+      $('ol').append(li)
+    }
+    $('details').hidden=!job.events.length
+    if(working)timer=setTimeout(poll,550)
+    if(job.state==='ready'){
+      $('#title').textContent=job.title
+      $('iframe').srcdoc=job.html
+      $('#download').href='/jobs/'+key+'/download'
+      $('#output').hidden=false
+      $('#output').scrollIntoView({behavior:document.body.classList.contains('still')?'instant':'smooth'})
+    }
+  }catch{
+    $('#alert').textContent='Connection lost. Trying again…'
+    timer=setTimeout(poll,2000)
+  }
+}
+$('form').onsubmit=async e=>{
+  e.preventDefault()
+  if(task.value.trim().length<3){$('#alert').textContent='Describe what you want to build.';return}
+  reset()
+  busy(true)
+  $('#cancel').disabled=true
+  $('#phase').textContent='Starting your team…'
+  $('#update').textContent='Connecting to the local builder.'
+  try{
+    const res=await fetch('/jobs',{method:'POST',headers,body:JSON.stringify({task:task.value})})
+    if(!res.ok)throw Error(res.status===409?'Another build is running. Please try again shortly.':'Cannot start this task.')
+    key=(await res.json()).id
+    sessionStorage.setItem('job',key)
+    $('#world').scrollIntoView({block:'nearest'})
+    poll()
+  }catch(error){
+    busy(false)
+    $('#phase').textContent='Could not start'
+    $('#update').textContent=error.message
+  }finally{$('#cancel').disabled=false}
+}
+$('#cancel').onclick=async()=>{
+  try{
+    const res=await fetch('/jobs/'+key,{method:'DELETE',headers})
+    if(!res.ok)throw Error()
+  }catch{$('#alert').textContent='Could not stop the job. Check your connection.'}
+}
+$('#again').onclick=()=>{
+  sessionStorage.removeItem('job')
+  reset()
+  task.value=''
+  task.focus()
+  $('#phase').textContent='Your team is ready'
+  $('#update').textContent='Describe the next app you want to build.'
+  window.scrollTo(0,0)
+}
+if(sessionStorage.getItem('job')){
+  key=sessionStorage.getItem('job')
+  busy(true)
+  poll()
+}
+</script></body></html>

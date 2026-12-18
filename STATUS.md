@@ -1,11 +1,11 @@
 # Phase 7 | Private demo built, release pending | 18 Dec 2026
-- W01-W04 Chrome, 5 observer modes, polling, reconnect, Docker sample and export link passed.
-- 86 tests passed, one warning. Reviewed 390/1440 results. Archive fetch 13.4 ms once. Read only.
+- W01-W04 observer modes and reconnect passed. Archive fetch 13.4 ms once. Read only.
+- W05 studio 390/1440 reviewed. Local model checklist and expense builds, cancel, preview and ZIP passed.
+- 92 tests passed, one warning. Template apps only. No BAND dispatch. See README for launch.
 - Attempt D 62422be84475115fa9791a8419c5055b815ded12 unchanged.
 - Clone fsck, 8 source files, 9 hashes and manifest verified. See PHASE7.md.
 - Isolated Stage 1 passed 8/8 with one warning. Stage 2 probe failed.
-- Organizer check exit 0 with private drafts. Gates 1, 2 and mandates only.
-- Tested 13 replay controls and phone width. Docker malformed cursor 200 to 422.
+- Organizer gates 1, 2 and mandates passed with drafts. Replay controls passed. Docker cursor 200 to 422.
 - Rendered six PDF pages. Full MP4 decode passed (162.72s). Captions separate.
 - Next participant authorship, privacy and license review. No push or submission.
 # Phase 6 | H3 Exposure Stage 1 accepted privately | 17 Dec 2026

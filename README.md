@@ -1,5 +1,32 @@
 # HordeForge
 
+## Create your own app
+
+Run `uv run python -m hordeforge.studio` and open http://127.0.0.1:8795/.
+Pick an example or type a short request, then select **Start Agents**.
+The studio builds single-user checklists, notes, expense trackers and numeric
+logs from a fixed app template. It supports themes, units and three categories.
+Preview entries are temporary. Download the ZIP, extract it and open
+`index.html` to use browser storage. Clearing that storage removes entries.
+
+The Planner and Builder use two structured calls to one local DeepSeek model.
+The model chooses configuration values. It cannot run commands or supply
+scripts. A rule check can correct missing labels, categories, colors or units.
+Chrome checks basic interactions before download. This does not verify every
+requested feature. The studio never dispatches BAND jobs. Builds run one at
+a time, with the most recent 20 held in memory until server shutdown.
+
+The development machine has Chrome, the project dev dependencies and
+`DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf` under `~/.lmstudio/models`.
+The isolated model environment was prepared in PowerShell with
+
+    $envPath = "$env:LOCALAPPDATA/HordeForge/phase7/model-env"
+    uv venv --python 3.12 $envPath
+    uv pip install --python "$envPath/Scripts/python.exe" --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu llama-cpp-python==0.3.19
+
+Use the project Python environment for the studio itself. The model environment
+is used only by the local worker. The past-run link requires the separate observer.
+
 ## Connected Agent workshop
 
 On the development machine, start Docker Desktop and run

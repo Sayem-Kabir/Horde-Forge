@@ -1,4 +1,6 @@
 *{box-sizing:border-box}
+.create-link{background:#5838cf;color:white;justify-content:center;padding:11px}
+.create-link:hover{background:#392197;color:white}
 [hidden]{display:none!important}
 #connection:not(:empty){padding:12px 0;color:#914305}
 #connection a{display:inline}
