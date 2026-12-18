@@ -1,5 +1,34 @@
 # HordeForge
 
+HordeForge is a three-agent software team. In the recorded BAND run, the
+planner assigned the job, the builder wrote Exposure, and the checker caught
+two issues that passed the public tests. Exposure helps teams prioritize
+software upgrades. It passed the eight public Stage 1 checks after one repair.
+
+## Start the private showcase
+
+On the prepared development machine with Docker Desktop running, use
+
+    uv run python tools/run_workshop.py --studio --port 8796
+
+Open http://127.0.0.1:8796/. **Project** replays the handoffs, **Team**
+explains each role, and **Results** walks through a billing upgrade.
+**App studio** is an independent local experiment and does not participate
+in the evaluated run. Add `--recorded` to use the saved billing responses
+without running Docker. Omit `--studio` for the read-only observer.
+See the local prerequisites below.
+
+For private review without Python, Docker or the model, extract
+`HordeForge-review.zip` and open `index.html`. This offline copy includes
+the replay, slides, video, captions and original Stage 1 code. It omits the
+studio and raw room history. Build a fresh archive from the verified local
+evidence with a new output name in PowerShell.
+
+    $review = "$env:LOCALAPPDATA/HordeForge/phase7"
+    uv run python tools/review_bundle.py $review "$review/HordeForge-review.zip"
+
+The archive is for review only. See [Phase 7](PHASE7.md) for release holds.
+
 ## Create your own app
 
 Run `uv run python -m hordeforge.studio` and open http://127.0.0.1:8795/.

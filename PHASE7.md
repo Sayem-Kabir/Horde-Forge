@@ -62,6 +62,35 @@ The draft paperwork does not establish eligibility or publication clearance.
 
 ## Release holds
 
+### Frontend and package recheck, 18 December
+
+W06 covered the integrated showcase on port 8796. Chrome exercised Project,
+Team, Results and App studio at widths 320, 390, 768, 801, 1024 and 1440.
+Reviewed desktop and mobile layouts. No horizontal overflow or browser
+errors were observed in that pass. One navigation measured 42.5 ms locally.
+The expense build survived refresh. Adding, editing, removing and undoing
+an entry worked in preview. The downloaded ZIP opened and stored an entry
+across reload. No BAND job was started.
+
+W07 covered the private portable package. The 16-file archive passed ZIP
+integrity checks. Its 15 payload hashes matched after extraction. In offline
+Chrome, the replay, role links and billing steps worked without external
+requests. All four review links resolved. This copy contains the eight
+original Stage 1 blobs but excludes the separate experiment and raw records.
+
+The native Windows harness invocation failed to collect tests because it
+sent a backslash path to Linux. The retry converted the relative test path
+to POSIX form only. The organizer's tests, image selection and service were
+unchanged. The private Stage 1 check passed 8/8. A new local clone of
+62422be with the uncommitted drafts, mandates and private evidence copied
+in passed the offline checker and isolated --all with the same conversion.
+Stage 2 failed its automatic probe. The public clone check remains open.
+The original error and retries are preserved under the private Phase 7
+directory in recheck-20261218095044, recheck-posix-20261218095128 and
+review-clone-20261218095338-check. All three mandate hashes matched.
+
+### Remaining requirements
+
 Keep the original export private. It contains 122 tool events and eight
 messages containing the host username. The usage file includes an absolute
 workspace path. Resolve redaction, participant authorship, MIT rights and
