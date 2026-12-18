@@ -19,7 +19,8 @@
 </nav>
 <button id="motion" data-icon="motion">Motion on</button>
 </div></header>
-<main class="wrap">
+<div class="wrap" id="connection" role="status">Connecting to the observer…</div>
+<main class="wrap" hidden>
 <section id="story">
 <div class="intro"><h1>Agent workshop</h1><span class="badge" data-icon="history">Run replay</span></div>
 <p>Watch three AI agents build a tool that spots vulnerable software and suggests safe upgrades.</p>
@@ -46,7 +47,7 @@
 <div class="stats"><div><strong>8 / 8</strong>Public checks passed</div><div><strong>2</strong>Extra problems fixed</div><div><strong>180,000</strong>Risks restored after restart</div></div>
 <details><summary>Verification details</summary><p>The checker tested the code directly. Separate Docker tests confirmed the fixes over HTTP and verified recovery after a forced restart. The Stage 2 probe failed. Stages 2–4 remain unclaimed.</p><p>Exposure · Stage 1 · Revision 62422be · No hidden score available</p></details>
 </div></section>
-<footer>Exposure · Stage 1 · 17 Dec 2026<a href="/control" data-icon="sliders">Technical view</a></footer>
+<footer><span id="source">Exposure · Stage 1 · 17 Dec 2026</span><a href="/control" data-icon="sliders">Technical view</a></footer>
 </main>
 <dialog aria-labelledby="name"><button id="close" aria-label="Close" data-icon="close"></button><div id="bio"></div></dialog>
 </body></html>

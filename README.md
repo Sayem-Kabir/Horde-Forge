@@ -1,5 +1,26 @@
 # HordeForge
 
+## Connected Agent workshop
+
+On the development machine, start Docker Desktop and run
+`uv run python tools/run_workshop.py`. Open http://127.0.0.1:8794/ and select
+Results to explore the billing example. Ctrl+C stops the server and removes
+its two disposable containers. This uses the locally built
+`hf-stage1:62422be84475115fa9791a8419c5055b815ded12` image and the private
+Phase 7 archive under `%LOCALAPPDATA%/HordeForge`. No images are pulled.
+
+The observer checks the manifest against the isolated report and exposes only
+selected fields. The timeline replays recorded handoffs. The launcher seeds
+two loopback-only service instances with synthetic billing data, computes
+the plan once and applies the recommended version to the second instance.
+Each example step reads the current exposures and post-upgrade summary.
+No browser operation dispatches agents or changes the service.
+
+For observer-only mode, `uv run hf observe` uses the saved HTTP capture instead
+of Docker. With `--run-id`, open `/workshop` for the selected run. The view
+checks the configured snapshot every three seconds and marks disconnected
+data as stale. Without the private archive, use the standalone export below.
+
 ## Run the unscored Toy Stage 1 fixture
 
 The local demonstration is a shared counter. It needs Docker with Linux amd64

@@ -1,6 +1,6 @@
 # Phase 7 | Private demo built, release pending | 18 Dec 2026
-- Workshop W01-W03 routes, Chrome controls and offline export passed. 84 tests, one warning.
-- Reviewed 1440/390 screenshots and agent/results views. Offline load 80 ms once. Replay only.
+- W01-W04 Chrome, 5 observer modes, polling, reconnect, Docker sample and export link passed.
+- 86 tests passed, one warning. Reviewed 390/1440 results. Archive fetch 13.4 ms once. Read only.
 - Attempt D 62422be84475115fa9791a8419c5055b815ded12 unchanged.
 - Clone fsck, 8 source files, 9 hashes and manifest verified. See PHASE7.md.
 - Isolated Stage 1 passed 8/8 with one warning. Stage 2 probe failed.

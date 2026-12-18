@@ -27,7 +27,7 @@ const agents=[
   ['Builder','Generator A','Writes the software and fixes problems.'],
   ['Checker','Discriminator A','Tests the work independently and flags mistakes.']
 ]
-const steps=[
+const archiveSteps=[
   [0,'plan','Plan','Making a plan','The planner gives the builder a job and asks the checker to test it independently.'],
   [1,'build','Build','Building the first version','The builder creates a tool that finds risky software and recommends upgrades.'],
   [2,'check','Check','Two problems found','All eight standard tests pass, but the checker finds two kinds of bad data the tool accepts.'],
@@ -35,7 +35,7 @@ const steps=[
   [2,'pass','Retest','Both fixes work','The checker tries both bad inputs again. The tool rejects them and keeps the previous data safe.'],
   [0,'flag','Finish','Stage 1 complete','The planner reports success. Separate tests confirm all eight checks pass.']
 ]
-let step=0,timer=null
+let steps=archiveSteps,step=0,timer=null,last=steps.length-1,stamps=[]
 const motion=$('#motion')
 function setMotion(value){
   if(!value)$('#parcel')?.remove()
@@ -80,13 +80,17 @@ agents.forEach(([name,role,desc],i)=>{
   card.onclick=()=>bio(i)
   $('#team').append(card)
 })
-steps.forEach(([,key,label],i)=>{
+function timeline(){
+  $('#steps').replaceChildren()
+  $('#steps').style.gridTemplateColumns='repeat('+steps.length+',1fr)'
+  steps.forEach(([,key,label],i)=>{
   const b=document.createElement('button')
   b.innerHTML='<span>'+icon(key)+'</span>'+label
   b.onclick=()=>seek(i)
   $('#steps').append(b)
-})
-const last=steps.length-1
+  })
+  last=steps.length-1
+}
 function handoff(from,to){
   $('#parcel')?.remove()
   if(document.body.classList.contains('still'))return
@@ -109,7 +113,7 @@ function display(){
   else if(step!==shown)$('#parcel')?.remove()
   shown=step
   const [active,,,heading,line]=steps[step]
-  $('#count').textContent='Step '+(step+1)+' of '+steps.length
+  $('#count').textContent='Step '+(step+1)+' of '+steps.length+(stamps[step]?' · '+stamps[step]:'')
   $('#heading').textContent=heading
   $('#line').textContent=line
   if(step===last)$('#line').insertAdjacentHTML('beforeend',' <a href="#results">See results →</a>')
@@ -123,6 +127,7 @@ function display(){
   })
   $('#prev').disabled=step===0
   $('#next').disabled=step===last
+  $('#play').disabled=last===0
   $('#play').innerHTML=timer?icon('pause')+'Pause':icon('play')+(step===last?'Replay':step?'Resume':'Play story')
 }
 function stop(){
@@ -130,7 +135,7 @@ function stop(){
   timer=null
   display()
 }
-function seek(i){step=i;stop()}
+function seek(i){step=Math.min(last,Math.max(0,i));stop()}
 $('#prev').onclick=()=>seek(step-1)
 $('#next').onclick=()=>seek(step+1)
 $('#play').onclick=()=>{
@@ -149,19 +154,147 @@ const demo=[
 ]
 function example(i){
   const [title,line,label]=demo[i]
-  $('#example').innerHTML='<strong>'+title+'</strong><p>'+line+'</p>'
+  const heading=document.createElement('strong')
+  heading.textContent=title
+  const text=document.createElement('p')
+  text.textContent=line
+  $('#example').replaceChildren(heading,text)
   $('#demo').textContent=label
-  $('#demo').onclick=()=>example((i+1)%demo.length)
+  $('#demo').onclick=()=>offline?example((i+1)%demo.length):loadBilling((i+1)%demo.length)
 }
 $('#example').setAttribute('aria-live','polite')
-example(0)
 function route(){
+  if($('main').hidden)return
   const hash=['#agents','#results'].includes(location.hash)?location.hash:'#story'
   stop()
   document.querySelectorAll('section').forEach(el=>el.hidden=el!==$(hash))
   document.querySelectorAll('nav a').forEach(el=>el.setAttribute('aria-current',el.hash===hash?'page':'false'))
+  if(hash==='#results' && !offline && !runId)loadBilling(0)
   requestAnimationFrame(()=>window.scrollTo(0,0))
 }
 window.addEventListener('hashchange',route)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
-route()
+// The file export is deliberately independent of the loopback observer.
+const offline=location.protocol==='file:'
+let runId=null, previous='', billingRequest=0
+async function get(path){
+  const res=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(3500)})
+  if(!res.ok)throw Error(String(res.status))
+  return res.json()
+}
+async function loadBilling(i){
+  const request=++billingRequest
+  $('#demo').disabled=true
+  const label=$('#results .box p')
+  try{
+    const b=await get('/api/v1/workshop/billing')
+    if(request!==billingRequest)return
+    label.textContent=b.connected?'Connected to Exposure · Sample billing data':'Recorded Docker responses · Sample billing data'
+    demo[0][1]='Billing uses version '+b.current+' of a vulnerable library. The team has one upgrade slot.'
+    demo[1][1]='The tool picks version '+b.upgrade+'. A new scan must confirm the upgrade.'
+    demo[2]=b.remaining===0
+      ?['No open risks','The next scan confirms version '+b.upgrade+'. The tool clears the warning.','Try again']
+      :['Risks remain','Open risks after the new scan: '+b.remaining,'Try again']
+    example(i)
+  }catch{
+    if(request!==billingRequest)return
+    label.textContent='Service unavailable'
+    $('#example').textContent='The billing example could not be refreshed.'
+    $('#demo').textContent='Retry'
+    $('#demo').onclick=()=>loadBilling(i)
+  }finally{
+    if(request===billingRequest)$('#demo').disabled=false
+  }
+}
+function clock(utc){return new Date(utc).toISOString().slice(11,19)+' UTC'}
+function duration(times){
+  const seconds=Math.round((Date.parse(times.at(-1))-Date.parse(times[0]))/1000)
+  $('.row span').innerHTML=icon('clock')+Math.floor(seconds/60)+' min '+seconds%60+' sec'
+}
+function exposure(data){
+  stamps=data.times.slice(1).map(clock)
+  duration(data.times)
+  $('.stats strong').textContent=data.passed+' / '+data.total
+  $('#results details p:last-child').textContent='Exposure · Stage 1 · Revision '+data.revision.slice(0,7)+' · No hidden score available'
+  $('#source').textContent='Exposure · Stage 1 · '+new Date(data.times[0]).toLocaleDateString('en-GB',{timeZone:'UTC'})
+  $('.badge').innerHTML=icon('history')+'Run replay'
+  $('#results details p').textContent='The checker tested the code directly. Separate Docker tests confirmed both fixes and recovery after a forced restart.'+(data.probe_failed?' The Stage 2 probe failed.':'')+' Stages 2–4 remain unclaimed.'
+}
+const actions={
+  Assigned:['plan','Plan','Work assigned','The planner divided the task between the builder and checker.'],
+  Submitted:['build','Build','Ready for review','The builder sent the first version for testing.'],
+  'Repair requested':['check','Check','Changes needed','The checker asked the builder for a repair.'],
+  Resubmitted:['fix','Repair','Repair delivered','The builder sent the revised version for another check.'],
+  Passed:['pass','Retest','Review passed','The checker approved the revised work.'],
+  Unresolved:['check','Retest','Review incomplete','The checker could not confirm the repair.'],
+  Reported:['flag','Finish','Outcome reported','The planner reported the result.'],
+  'Reported unresolved':['flag','Report','Review incomplete','The planner reported that verification was still unresolved.']
+}
+function selectedRun(data){
+  const mode=data.mode
+  const label=({mock:'MOCK',preflight:'Preflight',replay:'Practice replay',check:'Practice check',release:'Practice release'})[mode]
+  const events=data.events||[]
+  steps=events.map(e=>[agents.findIndex(a=>a[1]===e.actor),...actions[e.action]])
+  const status=data.state||data.status||events.at(-1)?.action||'Inputs captured'
+  if(!steps.length)steps=[[-1,'plan','Status',status,mode==='release'?'Package verification · '+data.recovery:'No agent handoffs recorded.']]
+  stamps=events.map(e=>clock(e.utc))
+  if(events.length>1)duration(events.map(e=>e.utc))
+  else $('.row span').textContent=clock(data.utc||events[0].utc)
+  $('.badge').textContent=label
+  $('#source').textContent=label+' · '+(data.practice||data.run.split('-')[1].slice(0,6))
+  $('#story>p').textContent=events.length?'Follow the recorded handoffs for this practice run.':'Observer status for the selected run.'
+  $('#agents>p').textContent=events.length?'Pick an agent to inspect recorded work.':'No agent work has been recorded.'
+  $('#results h1').textContent=label
+  $('#results>p').textContent='Current status · '+status
+  $('#results .box').hidden=true
+  const results=$('#results .box:last-child')
+  results.replaceChildren()
+  const details=mode==='check'?['Original check · '+data.baseline_verdict,'Repair check · '+data.repair_verdict]:
+    mode==='release'?['Recovery · '+data.recovery,'Recorded checks · '+(data.checks.join(', ')||'Pending')]:
+    events.length?['Recorded handoffs · '+events.length,data.offline_passed?'Offline verification passed':'No offline pass recorded']:
+    ['Inputs captured · '+data.track,'No checks recorded']
+  for(const text of details){
+    const line=document.createElement('p')
+    line.textContent=text
+    results.append(line)
+  }
+}
+async function refresh(){
+  try{
+    const {run}=await get('/run.json')
+    if(previous && run!==runId){location.reload();return}
+    const data=await get(run?'/api/v1/runs/'+encodeURIComponent(run)+'/snapshot':'/api/v1/workshop')
+    if(run && data.run!==run)throw Error()
+    const signature=JSON.stringify(data)
+    const recovering=previous && $('#connection').textContent
+    if(previous!==signature){
+      const initial=!previous
+      runId=run
+      if(run)selectedRun(data)
+      else exposure(data)
+      timeline()
+      step=run?last:0
+      $('main').hidden=false
+      if(initial)route()
+      else stop()
+      previous=signature
+    }
+    if(recovering && !run && !$('#results').hidden)loadBilling(0)
+    $('#connection').textContent=''
+  }catch(error){
+    if(previous)stop()
+    $('#connection').textContent=previous?'Disconnected · Showing the last saved view. Retrying…':'Run unavailable · Retrying…'
+    if(error.message==='404' && !previous){
+      $('#connection').innerHTML='Observer needs a restart · <a href="http://127.0.0.1:8794/">Open connected workshop →</a>'
+    }
+  }finally{
+    setTimeout(refresh,3000)
+  }
+}
+if(offline){
+  $('#connection').innerHTML='Offline replay · <a href="http://127.0.0.1:8794/">Open connected workshop →</a>'
+  timeline()
+  example(0)
+  $('main').hidden=false
+  route()
+}else refresh()

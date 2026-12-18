@@ -1,4 +1,8 @@
 *{box-sizing:border-box}
+[hidden]{display:none!important}
+#connection:not(:empty){padding:12px 0;color:#914305}
+#connection a{display:inline}
+#steps button:only-child:after{display:none}
 :root{--ink:#191932;--purple:#6646df;--line:#e4e3ef;--muted:#595e76}
 body{margin:0;color:var(--ink);background:#f8f9fe;font:16px/1.5 "Segoe UI",Arial,sans-serif}
 .wrap{width:min(1120px,91%);margin:auto}
@@ -65,7 +69,7 @@ h2{font-size:23px;line-height:1.3;letter-spacing:-.65px}
 .controls button{width:46px;height:46px}
 .controls svg{fill:currentColor}
 #play,.primary{width:144px;color:white;background:var(--purple);border:0;box-shadow:0 3px 0 #4831a9;border-radius:12px}
-#play:hover,.primary:hover{color:white;background:#5838cf}
+#play:hover,button.primary:enabled:hover{color:white;background:#5838cf}
 .row{margin:28px 0 18px}
 .row h2{font-size:21px}
 .row span,footer,footer a{color:var(--muted);gap:7px;font-size:14px}

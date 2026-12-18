@@ -13,7 +13,7 @@ from .schemas import RUN, Snapshot, Replay, Check, Release
 STATIC = Path(__file__).parent / "static"
 
 
-def create_app(public, run):
+def create_app(public, run, *, archive_root=None, sample=None):
     pattern = r"^replay-[0-9a-f]{16}$" if run and run.startswith("replay-") else RUN
     checking = bool(run and run.startswith("check-"))
     releasing = bool(run and run.startswith("release-"))
@@ -142,6 +142,14 @@ def create_app(public, run):
     @app.get("/")
     def home():
         return FileResponse(STATIC / ("index.html" if run else "story.html"))
+
+    @app.get("/workshop")
+    def story():
+        return FileResponse(STATIC / "story.html")
+
+    if run is None and archive_root is not None:
+        from .workshop import register
+        register(app, archive_root, sample)
 
     @app.get("/control")
     def control():

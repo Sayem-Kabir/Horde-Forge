@@ -37,5 +37,5 @@ def main():
     else:
         import uvicorn
         from .observer.app import create_app
-        uvicorn.run(create_app(root / "projection", args.run_id), host="127.0.0.1", port=args.port)
+        uvicorn.run(create_app(root / "projection", args.run_id, archive_root=root.parent / "phase7"), host="127.0.0.1", port=args.port)
 
