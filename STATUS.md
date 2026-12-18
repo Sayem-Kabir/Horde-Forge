@@ -1,9 +1,11 @@
-# Phase 7 | Private preparation started | 18 Dec 2026
-- Attempt D 62422be84475115fa9791a8419c5055b815ded12 preserved. No new dispatch.
-- Local clone fsck passed. Eight files and nine hashes matched. Manifest verified.
-- Isolated --repo --all exit 0. Stage 1 8/8, one warning. Stage 2 probe failed.
-- Organizer check exit 1. Participant README.md and FACTORY.md missing.
-- Next review private data, prepare slides and demo. No publication or submission.
+# Phase 7 | Private demo built, release pending | 18 Dec 2026
+- Attempt D 62422be84475115fa9791a8419c5055b815ded12 unchanged.
+- Clone fsck, 8 source files, 9 hashes and manifest verified. See PHASE7.md.
+- Isolated Stage 1 passed 8/8 with one warning. Stage 2 probe failed.
+- Organizer check exit 0 with private drafts. Gates 1, 2 and mandates only.
+- Tested 13 replay controls and phone width. Docker malformed cursor 200 to 422.
+- Rendered six PDF pages. Full MP4 decode passed (162.72s). Captions separate.
+- Next participant authorship, privacy and license review. No push or submission.
 # Phase 6 | H3 Exposure Stage 1 accepted privately | 17 Dec 2026
 - Attempt D accepted service 62422be84475115fa9791a8419c5055b815ded12.
 - H3 + observer baseline 7b00091. Organizer eaa253c. Preflight 924b09faa5adae01.

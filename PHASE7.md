@@ -8,7 +8,7 @@ are uncommitted. Keep them private. No publication or submission is authorized.
 ## Verified facts for participant-authored documentation
 
 The [participant guide](https://github.com/band-ai/starfield-buildathon-2026/blob/eaa253c6a54a2c5bb65bc094519f5508f76f1979/docs/participant-guide.md)
-asks the participant to write README.md and FACTORY.md. Both are outstanding.
+asks the participant to write README.md and FACTORY.md. Private drafts exist. Participant authorship is still required.
 
 - Exposure Stage 1 is a Go HTTP service. Follow stage-1/RUN.md and use
   Docker with a Linux container engine. The image builds with Go 1.26,
@@ -47,14 +47,23 @@ frames before editing. The full recording is private and 26 minutes 34 seconds l
 | 25:15 | Independent verdict |
 | 25:26 | Boss report |
 
-## Remaining work
+## Private review
 
-The offline checker returned 1 for the two missing documents only. Recheck
-after authorship. Review privacy before any external use. The original room
-contains 122 tool events and eight messages containing the host username.
-The usage file includes an absolute workspace path. No automated scan proves
-that these are safe to publish. Retain the originals unchanged.
+Open deliverables/Foundry-Control.html directly in a browser. Select Room
+for seven archived events or HTTP for six recorded sample responses.
+The timeline uses approximate times in the original recording. The 2m43s
+MP4 combines three cropped BAND cuts at original speed with replay panels,
+synthetic narration and a post-run Docker example. The SRT provides captions.
+The six-page PDF summarizes the same run. SHA256SUMS covers these four files.
 
-Prepare the PDF and a demo of the real room and actual service. Verify the
-timing and privacy of any clips. Keep the public-clone check and event form
-pending separate authorization. No team details are needed for local checks.
+The organizer checker returned 0 with the drafts for gates 1, 2 and the
+mandate portion of 4. The isolated run separately verified Stage 1.
+The draft paperwork does not establish eligibility or publication clearance.
+
+## Release holds
+
+Keep the original export private. It contains 122 tool events and eight
+messages containing the host username. The usage file includes an absolute
+workspace path. Resolve redaction, participant authorship, MIT rights and
+notices before packaging for publication. Public clone and link checks,
+team entries, submission and receipt remain outside private build scope.
