@@ -11,6 +11,11 @@ __pycache__/
 *.mkv
 *.webm
 /private/
+room.json
+usage.json
+**/cli-export/
+**/private-candidate/
+**/private-check/
 /configs/*.local.toml
 /evidence/*
 !/evidence/manifest.json

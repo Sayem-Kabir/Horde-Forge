@@ -1,2 +1,5 @@
 SPEC.md -text
+stage-1/** -text
+demo/** -text
+docs/exposure/mandates/** -text
 mandates/*.md text eol=lf

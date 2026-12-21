@@ -5,6 +5,20 @@ planner assigned the job, the builder wrote Exposure, and the checker caught
 two issues that passed the public tests. Exposure helps teams prioritize
 software upgrades. It passed the eight public Stage 1 checks after one repair.
 
+## Explore the public project
+
+Download or clone this repository and open [demo/index.html](demo/index.html)
+in a browser. The offline walkthrough needs no server, accounts or model.
+You can also [watch the demo](demo/HordeForge.mp4), [read the slides](demo/HordeForge.pdf)
+or [inspect the Stage 1 source](stage-1/). The original service tree is
+preserved from commit `62422be`. See [the Stage 1 notices](stage-1-licenses/NOTICES.md)
+and [the three agent mandates](docs/exposure/mandates/).
+
+The public project excludes private room exports, usage records and local
+development environments. The live development setup below depends on local
+resources. The separate App Studio runs independently of the BAND service.
+Only Stage 1 passed the public suite. This repository is a project showcase.
+
 ## Start the private showcase
 
 On the prepared development machine with Docker Desktop running, use

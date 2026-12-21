@@ -1,0 +1,160 @@
+1
+00:00:00,000 --> 00:00:04,543
+Horde Forge built a service for Exposure Stage One. The assignment
+
+2
+00:00:04,543 --> 00:00:09,087
+was to track vulnerable deployments and plan upgrades within a maintenance
+
+3
+00:00:09,087 --> 00:00:09,500
+budget.
+
+4
+00:00:10,300 --> 00:00:14,665
+Consider billing. A scan finds an affected library, and the team
+
+5
+00:00:14,665 --> 00:00:19,029
+has just one maintenance slot. Which version should they install, and
+
+6
+00:00:19,029 --> 00:00:22,600
+how can they tell when the risk is gone?
+
+7
+00:00:23,400 --> 00:00:28,020
+This is Foundry Control replaying the archived room. The Boss assigned
+
+8
+00:00:28,020 --> 00:00:32,640
+separate seats to build and review the service. The owner sent
+
+9
+00:00:32,640 --> 00:00:33,900
+the task once.
+
+10
+00:00:34,700 --> 00:00:39,058
+On the right is a cut from the original Band Desktop
+
+11
+00:00:39,058 --> 00:00:43,415
+recording. The Generator handed the first commit to the Checker. All
+
+12
+00:00:43,415 --> 00:00:45,000
+eight public checks passed.
+
+13
+00:00:45,800 --> 00:00:50,711
+The Checker tried two cases the public suite missed. The service
+
+14
+00:00:50,711 --> 00:00:55,621
+accepted a malformed cursor. It also imported an impossible header after
+
+15
+00:00:55,621 --> 00:00:58,300
+the Checker recalculated the journal checksum.
+
+16
+00:00:59,100 --> 00:01:03,744
+The Generator changed query parsing and header validation, then handed the
+
+17
+00:01:03,744 --> 00:01:06,700
+repaired revision back for a second review.
+
+18
+00:01:07,500 --> 00:01:12,900
+The Checker confirmed both invalid requests now failed. The rejected import
+
+19
+00:01:12,900 --> 00:01:18,300
+preserved the original state. This verdict covered in process checks only.
+
+20
+00:01:19,100 --> 00:01:23,368
+Here is the cursor defect in a separate Docker replay. An
+
+21
+00:01:23,368 --> 00:01:27,636
+invalid semicolon in the query still produced a successful response on
+
+22
+00:01:27,636 --> 00:01:28,800
+the first revision.
+
+23
+00:01:29,600 --> 00:01:33,908
+The same request on the repaired service returns four twenty two.
+
+24
+00:01:33,908 --> 00:01:38,217
+The client can now distinguish invalid input from a valid page
+
+25
+00:01:38,217 --> 00:01:39,000
+of results.
+
+26
+00:01:39,800 --> 00:01:44,112
+Back to billing. We ran this sample workload against the repaired
+
+27
+00:01:44,112 --> 00:01:48,424
+service after the room closed. The exposure is open and due
+
+28
+00:01:48,424 --> 00:01:49,600
+on day eight.
+
+29
+00:01:50,400 --> 00:01:55,271
+With one slot available, the planner selects version one point ten
+
+30
+00:01:55,271 --> 00:01:59,700
+point zero. A recommendation alone does not clear the risk.
+
+31
+00:02:00,500 --> 00:02:04,664
+A new scan on day eight confirms that billing actually runs
+
+32
+00:02:04,664 --> 00:02:05,800
+the recommended version.
+
+33
+00:02:06,600 --> 00:02:11,700
+Now the summary reports zero open exposures and zero remaining risk.
+
+34
+00:02:12,500 --> 00:02:17,715
+The operator also verified recovery after a forced restart in isolated
+
+35
+00:02:17,715 --> 00:02:22,930
+Docker. All one hundred eighty thousand exposures survived. A separate import
+
+36
+00:02:22,930 --> 00:02:25,300
+finished in under five seconds.
+
+37
+00:02:26,100 --> 00:02:31,212
+Only Stage One passed. The automatic Stage Two probe failed. These
+
+38
+00:02:31,212 --> 00:02:36,324
+usage counters cover three sessions. No verified dollar charge or hidden
+
+39
+00:02:36,324 --> 00:02:41,435
+score is available. The read me includes the build and test
+
+40
+00:02:41,435 --> 00:02:41,900
+commands.
+

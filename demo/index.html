@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HordeForge · Agent workshop</title>
+
+<style>*{box-sizing:border-box}
+.resources{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:30px}
+.resources a{font-size:14px;color:var(--purple);padding:10px 0}
+.resources a:hover,#more:hover{text-decoration:underline}
+.resources+footer{margin-top:12px}
+[hidden]{display:none!important}
+#connection:not(:empty){padding:12px 0;color:#914305}
+#connection a{display:inline}
+#steps button:only-child:after{display:none}
+:root{--ink:#191932;--purple:#6646df;--line:#e4e3ef;--muted:#595e76}
+body{margin:0;color:var(--ink);background:#f8f9fe;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+.wrap{width:min(1120px,91%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.top,.brand,nav,a,button,.intro,.badge,.caption,.controls,.row,.row span,footer{display:flex;align-items:center}
+.top,.caption,.row,footer{justify-content:space-between}
+.top{height:74px;position:relative}
+a,button{gap:8px;font:600 15px "Segoe UI",Arial,sans-serif;color:inherit;text-decoration:none}
+button{background:none;border:0;padding:0;cursor:pointer;justify-content:center}
+button:disabled{opacity:.34;cursor:default}
+button:hover:enabled,a:hover{color:var(--purple)}
+:focus-visible{outline:3px solid #335be8;outline-offset:3px}
+svg{fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+canvas{image-rendering:pixelated}
+.brand{font-size:23px;letter-spacing:-1px;font-weight:800;gap:12px}
+#mark{width:37px}
+nav{height:100%;gap:clamp(16px,2.4vw,34px)}
+nav a{height:100%;color:var(--muted);border-bottom:3px solid transparent;padding:3px 4px 0}
+nav [aria-current=page]{color:var(--purple);border-color:currentColor}
+#motion,.controls button,#close{border-radius:11px;border:1px solid var(--line);background:white;height:44px;min-width:44px}
+#motion{font-size:14px;padding:0 14px;color:var(--muted);height:40px}
+#motion[aria-pressed=true] svg{color:var(--purple)}
+main.wrap{padding-top:32px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,3vw,40px);line-height:1.2;letter-spacing:-1.6px}
+.intro{gap:16px}
+.badge,small{font-size:13px;font-weight:700;color:#5e41cb}
+.badge{background:#ece8ff;padding:5px 11px;gap:6px;border-radius:20px}
+.badge svg{width:16px}
+p{color:var(--muted)}
+section>p{margin:7px 0 23px;font-size:17px;max-width:76ch}
+.theater,.box,#team button,dialog{background:white;border:1px solid var(--line);border-radius:21px;overflow:hidden;box-shadow:0 5px 17px #34305c08,0 2px 3px #34305c05}
+#world{position:relative;overflow:hidden;height:clamp(270px,37vh,365px);background:#a1daff}
+#valley{width:100%;height:100%;position:absolute}
+#parcel{position:absolute;left:calc(50% - 17px);top:60%;width:34px;height:24px;
+  background:#ffdf79;border:3px solid var(--ink);border-radius:4px;
+  box-shadow:0 3px 0 #19193245;pointer-events:none}
+#parcel:before{content:"";position:absolute;inset:0;background:var(--ink);
+  clip-path:polygon(0 0,50% 52%,100% 0,100% 18%,50% 70%,0 18%)}
+#cast{display:flex;justify-content:space-around;position:absolute;inset:0 8% 17%;align-items:end}
+.agent{position:relative;flex-direction:column;gap:17px;width:30%;height:86%}
+.agent canvas{height:52%;max-width:100%;object-fit:contain;position:relative;animation:bob 3s ease-in-out infinite}
+.agent:nth-child(2) canvas{animation-delay:-.9s}
+.agent:nth-child(3) canvas{animation-delay:-1.8s}
+.agent.active canvas{animation:hop 1.65s ease-in-out infinite}
+.agent:after{content:"";position:absolute;background:#22513261;border-radius:50%;width:44%;height:7%;bottom:3%;z-index:0}
+.agent canvas,.agent span{z-index:1}
+.agent span{display:flex;align-items:center;gap:8px;background:white;padding:7px 15px;border-radius:10px;font-size:16px;font-weight:700;box-shadow:0 3px 0 #27284d30;position:relative}
+.agent span:before{content:"";width:9px;height:9px;border-radius:50%;background:#9366fa}
+.agent:nth-child(2) span:before{background:#ff922b}
+.agent:nth-child(3) span:before{background:#11b498}
+.agent span:after{content:"";position:absolute;bottom:-6px;left:calc(50% - 6px);border:6px solid transparent;border-top-color:white;border-bottom:none}
+.agent.active span,.agent:hover span{background:var(--ink);color:white}
+.agent.active span:after,.agent:hover span:after{border-top-color:var(--ink)}
+.agent.active span:before{box-shadow:0 0 0 4px #ffffff20}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes hop{0%,55%,100%{transform:translateY(0)}22%{transform:translateY(-10px) rotate(4deg)}40%{transform:translateY(-3px) rotate(-3deg)}}
+.still *{animation:none!important}
+.caption{padding:21px 30px 24px;gap:24px;min-height:145px}
+small{display:block;text-transform:uppercase;letter-spacing:1.3px;font-size:12px}
+h2{font-size:23px;line-height:1.3;letter-spacing:-.65px}
+.caption h2{margin:4px 0}
+.controls{gap:10px}
+.controls button{width:46px;height:46px}
+.controls svg{fill:currentColor}
+#play,.primary{width:144px;color:white;background:var(--purple);border:0;box-shadow:0 3px 0 #4831a9;border-radius:12px}
+#play:hover,button.primary:enabled:hover{color:white;background:#5838cf}
+.row{margin:28px 0 18px}
+.row h2{font-size:21px}
+.row span,footer,footer a{color:var(--muted);gap:7px;font-size:14px}
+#steps{display:grid;grid-template-columns:repeat(6,1fr)}
+#steps button{flex-direction:column;position:relative;color:var(--muted);gap:7px}
+#steps button:not(:last-child):after{position:absolute;content:"";width:calc(100% - 60px);height:2px;left:calc(50% + 30px);top:22px;background:#dcdfea}
+#steps button span{width:46px;height:46px;display:grid;place-items:center;background:white;border-radius:14px;border:1px solid #dcdfea}
+#steps svg{width:23px;height:23px}
+#steps [aria-current=step],#steps button:hover,#steps .past{color:var(--purple)}
+#steps .past:after{background:#b3a5f8!important}
+#steps .past span{background:#ede8ff}
+#steps [aria-current=step] span{background:var(--purple);color:white;border-color:transparent;box-shadow:0 0 0 5px #eae6ff}
+footer{border-top:1px solid var(--line);margin:38px 0 22px;padding-top:18px}
+#team,.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+#team button,.box,dialog{padding:32px}
+#team button{flex-direction:column;justify-content:start;text-align:center;gap:16px}
+#team canvas,#bio canvas{width:120px;animation:bob 3s infinite}
+#team b,#bio button,#line a{color:var(--purple);margin-top:auto}
+#line a{display:inline}
+#team p{font-weight:400;line-height:1.5}
+strong{font-size:23px;display:block}
+dialog{max-width:min(400px,94vw);color:inherit;text-align:center;max-height:92vh;overflow:auto}
+dialog::backdrop{background:#14162d80}
+#close{position:absolute;top:15px;right:15px}
+#bio small{margin:16px 0}
+#bio button{width:100%;padding:13px 0;border-top:1px solid var(--line)}
+.box{margin:18px 0}
+#sample{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 22px}
+#sample h2,#sample>p,#journey{grid-column:1/-1}
+#journey{display:flex;list-style:none;padding:0;gap:6px;margin:10px 0}
+#journey li{flex:1;padding:9px 0;font-weight:600;font-size:14px;color:var(--muted);border-top:4px solid var(--line)}
+#journey li[aria-current=step]{border-color:var(--purple);color:var(--purple)}
+#journey li.done{border-color:#1d9176}
+#journey li.done:before{content:'✓ ';color:#146b55}
+#example{min-width:0}
+#example strong{font-size:20px;margin-bottom:4px}
+#scope{border-top:1px solid var(--line);padding:16px 0}
+#more{color:var(--purple)}
+#team button:hover{border-color:#ab9aea}
+#team button:focus-visible,.controls button:focus-visible{outline-offset:1px}
+.primary{padding:14px 22px;width:auto}
+.stats{margin:22px 0;color:var(--muted)}
+.stats strong{font-size:30px;color:var(--purple)}
+summary{cursor:pointer;font-weight:600}
+details p{margin-top:10px}
+@media(max-width:900px){
+ nav{gap:12px}
+ .caption{padding:20px;flex-direction:column;align-items:stretch;gap:14px}
+ .controls{justify-content:center}
+ #narration{min-height:111px}
+ #team button{padding:20px}
+}
+@media(max-width:800px){
+ .top{height:auto;flex-wrap:wrap;padding-top:12px}
+ .brand{font-size:20px;gap:6px}
+ nav{order:3;position:static;transform:none;width:100%;justify-content:space-between;height:52px;gap:0}
+ nav a{font-size:14px;gap:5px}
+ #world{height:225px}
+ #valley{width:155%;left:-27%}
+ #cast{inset:0 0 16%}
+ .agent{height:84%;gap:15px}
+ .agent span{padding:6px 9px;font-size:13px;gap:5px}
+ .agent canvas{height:auto;width:min(86%,85px)}
+ .agent:after{bottom:6%;width:65%}
+ main.wrap{padding-top:21px}
+ .intro{gap:10px;justify-content:space-between;align-items:flex-start}
+ .intro h1{max-width:19ch}
+ .badge{margin-top:3px}
+ #sample{display:block}
+ #demo{margin-top:16px;width:100%}
+ #journey li{font-size:12px}
+ #journey{margin:18px 0 6px}
+ .stats{gap:10px}
+ .stats>div{display:flex;align-items:center;gap:14px;font-size:14px}
+ .stats strong{font-size:22px;min-width:94px}
+ nav:has(.create-link:not([hidden])) svg{display:none}
+ nav a{padding-left:0;padding-right:0}
+ h1{font-size:clamp(21px,6.6vw,32px);letter-spacing:-1px}
+ .badge{font-size:12px;padding:4px 8px;white-space:nowrap}
+ section>p{font-size:15px;margin-bottom:16px}
+ #team,.stats{grid-template-columns:1fr}
+ #team button{gap:8px}
+ .box{padding:20px}
+ footer,footer a{font-size:12px}
+ .row{margin:20px 0 14px}
+ .row h2,.caption h2{font-size:20px}
+ .caption p{font-size:15px}
+ #steps button{font-size:12px;min-height:60px}
+ #steps button span{width:36px;height:36px;border-radius:11px}
+ #steps svg{width:19px}
+ #steps button:not(:last-child):after{left:calc(50% + 21px);width:calc(100% - 42px);top:17px}
+}
+@media(max-width:390px){
+ nav svg,.badge svg,footer svg{display:none}
+ .caption{padding:15px}
+ #steps button{font-size:11px}
+ #world{height:195px}
+}
+</style>
+
+
+</head>
+<body data-export>
+<header><div class="wrap top">
+<a class="brand" href="#story"><canvas width="32" height="32" id="mark"></canvas>HordeForge</a>
+<nav aria-label="Explore">
+<a href="#story" data-icon="screen">Project</a>
+<a href="#agents" data-icon="team">Team</a>
+<a href="#results" data-icon="chart">Results</a>
+<a class="create-link" hidden data-icon="build">App studio</a>
+</nav>
+<button id="motion" data-icon="motion">Motion on</button>
+</div></header>
+<div class="wrap" id="connection" role="status">Connecting to the observer…</div>
+<main class="wrap" hidden>
+<section id="story">
+<div class="intro"><h1>How three agents built Exposure</h1><span class="badge" data-icon="history">Run replay</span></div>
+<p>One human gave the task. Three AI agents built and tested a tool that helps teams decide which software to upgrade first.</p>
+<div class="theater">
+<div id="world">
+<canvas id="valley" aria-hidden="true" width="432" height="140"></canvas>
+<div id="cast"></div>
+</div>
+<div class="caption"><div id="narration" aria-live="polite"><small id="count"></small><h2 id="heading"></h2><p id="line"></p></div>
+<div class="controls">
+<button id="prev" aria-label="Previous step" data-icon="back"></button>
+<button id="play"></button>
+<button id="next" aria-label="Next step" data-icon="next"></button>
+</div></div></div>
+<div class="row"><h2>Jump to a step</h2><span data-icon="clock">24 min 52 sec</span></div>
+<div id="steps" role="group" aria-label="Jump to step"></div>
+</section>
+<section id="agents" hidden><h1>Meet the agents</h1><p>Each agent had a separate job. Pick one to see their work.</p><div id="team"></div></section>
+<section id="results" hidden><h1>Exposure passed Stage 1</h1>
+<p>Eight public tests passed. The independent checker also caught two problems those tests missed.</p>
+<div class="box" id="sample"><h2>Can billing safely upgrade?</h2><p>Recorded Docker responses · Sample billing data</p>
+<ol id="journey"><li>Find the risk</li><li>Pick a fix</li><li>Verify the scan</li></ol>
+<div id="example"></div><button class="primary" id="demo"></button></div>
+<div class="box" id="proof"><h2>Verification</h2>
+<div class="stats"><div><strong>8 / 8</strong>Public checks passed</div><div><strong>2</strong>Extra problems fixed</div><div><strong>180,000</strong>Risks restored after restart</div></div>
+<p id="scope">The Stage 2 probe failed. Stages 2–4 remain unclaimed.</p>
+<details><summary>How we checked the repair</summary><p>The first version accepted a broken page request and an invalid saved history. After one repair, both were rejected and saved data stayed intact. An independent Docker test confirmed the result.</p><p>Exposure · Stage 1 · Revision 62422be · No hidden score available</p></details>
+</div></section>
+<div class="resources" aria-label="Review files">
+<a href="HordeForge.mp4">Watch demo · 2:43</a>
+<a href="HordeForge.pdf">Slides</a>
+<a href="Foundry-Control.html">Room &amp; HTTP replay</a>
+<a href="verification.json">Verification data</a></div><footer><span id="source">Exposure · Stage 1 · 17 Dec 2026</span><a id="more" href="#results">Explore results →</a></footer>
+</main>
+<dialog aria-labelledby="name"><button id="close" aria-label="Close" data-icon="close"></button><div id="bio"></div></dialog>
+<script>// Draw at native pixel resolution. A seeded landscape keeps the scenery stable.
+function painter(canvas){
+  const c = canvas.getContext('2d')
+  return (color,x,y,w=1,h=1)=>{
+    c.fillStyle=color
+    c.fillRect(Math.floor(x),Math.floor(y),w,h)
+  }
+}
+function landscape(){
+  const r=painter(document.querySelector('#valley'))
+  let seed=163
+  const random=n=>Math.floor((seed=seed*16807%2147483647)/2147483647*n)
+  const sky=['#89caff','#96d2ff','#a1daff','#afe0ff','#bde7ff','#d3efff']
+  sky.forEach((s,i)=>r(s,0,i*14,432,15))
+  function cloud(x,y,w){
+    for(let i=0;i<w;i+=3){
+      const h=2+2*Math.floor((Math.sin(i*.22)+1)*1.3+Math.sin(i/w*Math.PI)*4)
+      r('#dff4ff',x+i,y-h,4,h)
+      r('#fffdf3',x+i,y-h,4,h-3)
+    }
+    r('#fffdf3',x-6,y-3,w+12,1)
+  }
+  ;[[0,24,49],[62,38,31],[115,17,45],[230,32,41],[305,16,26],[381,31,56],[186,47,19]].forEach(a=>cloud(...a))
+  for(let i=0;i<22;i++)r('#eaf9ff',random(432),random(48),3+random(10))
+  for(const [x,y] of [[65,18],[72,14],[80,20],[274,13],[280,10],[366,32]]){
+    r('#5378a6',x,y,2);r('#5378a6',x+2,y+1);r('#5378a6',x+3,y,2)
+  }
+  function mountain(x,y,w){
+    for(let i=-w;i<w;i++){
+      const a=Math.abs(i),h=Math.floor(a*.83+Math.sin(i*.39)*1.3+random(2))
+      const b=y+h
+      if(b>100)continue
+      const shade=i>Math.sin(h*.2)*4
+      r(shade?'#819bda':'#a0b9ec',x+i,b,1,104-b)
+      if(h<14+Math.sin(i*.8)*3)r(shade?'#dceaff':'#f8fcff',x+i,b,1,Math.max(1,Math.floor(13-h+Math.sin(i*.76)*4)))
+    }
+  }
+  ;[[25,34,90],[52,48,60],[132,39,73],[154,27,83],[183,46,74],[263,45,65],[286,34,81],[312,48,65],[375,28,92],[404,45,80]].forEach(a=>mountain(...a))
+  for(let i=0;i<432;i++){
+    const y=65+Math.sin(i*.052)*6+Math.sin(i*.12)*3
+    r('#669cc3',i,y,1,45)
+    r('#508ea4',i,77+Math.sin(i*.07)*5-random(5),1,38)
+    r('#57af95',i,84+Math.sin(i*.038)*6-random(4),1,32)
+  }
+  function pine(x,y,h,dark,mid,light){
+    r('#674456',x-1,y-6,3,7)
+    for(let j=0;j<h-4;j++){
+      const w=Math.floor(j*.23+(j%8)*.49)
+      r(dark,x-w,y-h+j,w*2+1)
+      if(j%8<6)r(mid,x-w,y-h+j,w+1+random(2))
+      if(j%8<4)r(light,x-w,y-h+j,Math.ceil(w*.52))
+    }
+  }
+  for(let i=0;i<432;i+=6)pine(i,96,12+random(19),'#398b86','#48a78c','#6bc294')
+  r('#a3dd70',0,94,432,46)
+  for(const x of [0,14,30,51,122,144,167,247,272,299,375,392,410,429]){
+    pine(x,96,(x<40||x>390?45:24)+random(20),'#246273','#2f9278','#6bc572')
+  }
+  for(let i=0;i<432;i++){
+    const y=98+Math.sin(i*.043)*3
+    r('#83cc61',i,y,1,36)
+    r('#67b955',i,119+Math.sin(i*.064)*3,1,24)
+    r('#489f56',i,132+Math.sin(i*.09)*3-random(3),1,12)
+  }
+  for(let i=0;i<950;i++){
+    const x=random(432),y=97+random(44)
+    r(['#bbeb76','#61af50','#83cf56','#d7ec75'][random(4)],x,y,random(4)+1)
+  }
+  for(const x of [0,367]){
+    for(const y of [92,99]){
+      r('#845141',x,y,65,4);r('#f6b366',x,y,65,2)
+    }
+    for(let i=x+1;i<x+65;i+=15){
+      r('#724746',i,87,5,19);r('#c47c4c',i,87,4,17);r('#ffd184',i,87,4,2)
+      r('#754538',i+2,92);r('#754538',i+2,100)
+    }
+  }
+  for(let i=0;i<87;i++){
+    const x=random(432),y=104+random(36)
+    r('#338354',x,y,1,4);r('#338354',x-1,y+2)
+    const petal=['#fffef1','#ff8994','#ffcb38','#fff8e4'][random(4)]
+    r(petal,x-1,y,3);r(petal,x,y-1,1,3);r('#f89a32',x,y)
+  }
+}
+landscape()
+
+// A shared chassis with a headset, construction helmet or magnifying glass.
+function robot(canvas,id){
+  const r=painter(canvas)
+  const ink='#21223e',white='#fff9ed'
+  const [base,hi,lo]=[['#9a77ff','#d4c0ff','#6244be'],['#ff9743','#ffd589','#d45423'],['#30cfb2','#98fce0','#078a85']][id]
+  function plate(x,y,w,h,color,light,shade){
+    r(ink,x+1,y,w-2,h);r(ink,x,y+1,w,h-2)
+    r(color,x+1,y+1,w-2,h-2)
+    r(light,x+2,y+1,w-4);r(shade,x+2,y+h-2,w-4)
+    r(shade,x+w-2,y+2,1,h-4)
+  }
+  for(const x of [9,18])plate(x,26,6,6,base,hi,lo)
+  plate(8,19,16,10,base,hi,lo)
+  plate(4,21,6,7,base,hi,lo);plate(22,21,6,7,base,hi,lo)
+  r(ink,12,22,8,4);r(hi,13,23,4,2);r(white,18,23)
+  plate(2,11,28,8,base,hi,lo)
+  plate(5,6,22,15,base,hi,lo)
+  plate(7,9,18,10,ink,'#404564','#151629')
+  for(const x of [11,19]){
+    r(hi,x,12,2,4);r(white,x,12,2,2)
+  }
+  r(base,9,16,2);r(base,21,16,2)
+  if(id===1){
+    plate(7,3,18,7,base,hi,lo);plate(13,1,6,8,base,hi,lo)
+    plate(4,7,24,4,base,hi,lo)
+    r(hi,15,3,2,4)
+  }else{
+    r(ink,15,3,2,4);plate(13,0,6,5,base,hi,lo)
+    if(id===0){
+      r(ink,3,17,2,4);r(ink,4,20,7,2);plate(9,19,5,4,hi,white,lo)
+    }else{
+      for(let i=0;i<6;i++)r(ink,26+i,22+i,2,3)
+      plate(21,15,10,10,'#7ecff5',white,'#519ad2')
+      r(white,23,18,2,2);r(white,25,17)
+    }
+  }
+}
+robot(document.querySelector('#mark'),0)
+</script>
+<script>const $ = selector => document.querySelector(selector)
+const icons = {
+  screen:'M3 4h18v13H3z M9 21h6m-3 0v-4 M10 8l4 2.5-4 2.5z',
+  team:'M3 20v-1a6 5 0 0 1 12 0v1 M9 11a4 4 0 1 1 0-8 4 4 0 1 1 0 8 M16 4a4 4 0 0 1 0 7m1 4q4 0 4 5',
+  chart:'M4 20v-6h3v6z M11 20V9h3v11z M18 20V4h3v16z',
+  history:'M3 5v5h5 M3 10a9 9 0 1 1 1 7 M12 7v5l3 2',
+  clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 7v5l3 2',
+  motion:'M2 9h6m-4 6h4m2-3h2m2-7 7 7-7 7',
+  back:'M6 5v14 M18 5 8 12l10 7z',next:'M18 5v14 M6 5l10 7-10 7z',
+  play:'M6 4v16l13-8z',pause:'M6 5h4v14H6z M14 5h4v14h-4z',
+  close:'M5 5l14 14M5 19 19 5',sliders:'M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8z M13 15h4v4h-4z',
+  plan:'M9 5H5v16h14V5h-4 M9 3h6v4H9z M9 12h6m-6 4h4',
+  build:'M8 7l-6 5 6 5m8-10 6 5-6 5M14 4l-4 16',
+  check:'M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6',
+  fix:'M14 6a5 5 0 0 0-2 6l-9 7 3 3 8-8a6 6 0 0 0 7-8l-4 4-3-3 3-4z',
+  pass:'M12 2l9 4v6q-1 6-9 10-8-4-9-10V6z M8 12l3 3 5-6',
+  flag:'M5 21V4q4-3 8 0t7 0v10q-3 3-7 0t-8 0'
+}
+function icon(key){
+  return '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"><path d="'+icons[key]+'"/></svg>'
+}
+document.querySelectorAll('[data-icon]').forEach(node=>node.insertAdjacentHTML('afterbegin',icon(node.dataset.icon)))
+
+// Plain-language summaries of the archived Stage 1 run in PHASE6.md and PHASE7.md.
+const agents=[
+  ['Planner','Boss','Divides the work and reports the final result.'],
+  ['Builder','Generator A','Writes the software and fixes problems.'],
+  ['Checker','Discriminator A','Tests the work independently and flags mistakes.']
+]
+const archiveSteps=[
+  [0,'plan','Plan','Making a plan','The planner gives the builder a job and asks the checker to test it independently.'],
+  [1,'build','Build','Building the first version','The builder creates a tool that finds risky software and recommends upgrades.'],
+  [2,'check','Check','Two problems found','All eight standard tests pass, but the checker finds two kinds of bad data the tool accepts.'],
+  [1,'fix','Repair','Fixing both problems','The builder makes the tool reject broken page requests and invalid saved records.'],
+  [2,'pass','Retest','Both fixes work','The checker tries both bad inputs again. The tool rejects them and keeps the previous data safe.'],
+  [0,'flag','Finish','Stage 1 complete','The planner reports success. Separate tests confirm all eight checks pass.']
+]
+let steps=archiveSteps,step=0,timer=null,last=steps.length-1,stamps=[]
+const motion=$('#motion')
+function setMotion(value){
+  if(!value)$('#parcel')?.remove()
+  document.body.classList.toggle('still',!value)
+  motion.innerHTML=icon('motion')+'Motion '+(value?'on':'off')
+  motion.setAttribute('aria-pressed',String(value))
+}
+setMotion(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+motion.onclick=()=>setMotion(document.body.classList.contains('still'))
+function portrait(i){
+  const c=document.createElement('canvas')
+  c.width=c.height=32
+  c.setAttribute('aria-hidden','true')
+  robot(c,i)
+  return c
+}
+function bio(i){
+  const [name,role,desc]=agents[i]
+  $('#bio').innerHTML='<h2 id="name">'+name+'</h2><p>'+desc+'</p><small>Recorded as '+role+'</small>'
+  $('#bio').prepend(portrait(i))
+  if(!steps.some(([actor])=>actor===i)){
+    const empty=document.createElement('p')
+    empty.textContent='No handoffs recorded for this role.'
+    $('#bio').append(empty)
+  }
+  steps.forEach(([actor,key,label,title],j)=>{
+    if(actor!==i)return
+    const action=document.createElement('button')
+    action.innerHTML=icon(key)+title+' →'
+    action.onclick=()=>{
+      $('dialog').close()
+      location.hash='story'
+      seek(j)
+      requestAnimationFrame(()=>$('#steps').children[j].focus({preventScroll:true}))
+    }
+    $('#bio').append(action)
+  })
+  stop()
+  $('dialog').showModal()
+}
+$('#close').onclick=()=>$('dialog').close()
+agents.forEach(([name,role,desc],i)=>{
+  const actor=document.createElement('button')
+  actor.className='agent'
+  actor.innerHTML='<span>'+name+'</span>'
+  actor.append(portrait(i))
+  actor.onclick=()=>bio(i)
+  $('#cast').append(actor)
+  const card=document.createElement('button')
+  card.innerHTML='<strong>'+name+'</strong><p>'+desc+'</p><b>View work →</b>'
+  card.prepend(portrait(i))
+  card.onclick=()=>bio(i)
+  $('#team').append(card)
+})
+function timeline(){
+  $('#steps').replaceChildren()
+  $('#steps').style.gridTemplateColumns='repeat('+steps.length+',1fr)'
+  steps.forEach(([,key,label],i)=>{
+  const b=document.createElement('button')
+  b.innerHTML='<span>'+icon(key)+'</span>'+label
+  b.onclick=()=>seek(i)
+  $('#steps').append(b)
+  })
+  last=steps.length-1
+}
+function handoff(from,to){
+  $('#parcel')?.remove()
+  if(document.body.classList.contains('still'))return
+  const parcel=document.createElement('span')
+  parcel.id='parcel'
+  parcel.setAttribute('aria-hidden','true')
+  $('#world').append(parcel)
+  const offset=index=>$('#cast').clientWidth*(index-1)/3
+  const start=offset(steps[from][0]),end=offset(steps[to][0])
+  const flight=parcel.animate([
+    {transform:'translate('+start+'px,0) scale(.5)',opacity:0},
+    {transform:'translate('+(start+end)/2+'px,-32px)',opacity:1,offset:.46},
+    {transform:'translate('+end+'px,0) scale(.7)',opacity:0}
+  ],{duration:930,easing:'ease-in-out'})
+  flight.onfinish=()=>parcel.remove()
+}
+let shown=0
+function display(){
+  if(step===shown+1)handoff(shown,step)
+  else if(step!==shown)$('#parcel')?.remove()
+  shown=step
+  const [active,,,heading,line]=steps[step]
+  $('#count').textContent='Step '+(step+1)+' of '+steps.length+(stamps[step]?' · '+stamps[step]:'')
+  $('#heading').textContent=heading
+  $('#line').textContent=line
+  if(step===last)$('#line').insertAdjacentHTML('beforeend',' <a href="#results">See results →</a>')
+  Array.from($('#cast').children).forEach((el,i)=>{
+    el.classList.toggle('active',i===active)
+    el.setAttribute('aria-label',agents[i][0]+(i===active?', active':'')+', view work')
+  })
+  Array.from($('#steps').children).forEach((el,i)=>{
+    el.setAttribute('aria-current',i===step?'step':'false')
+    el.classList.toggle('past',i<step)
+  })
+  $('#prev').disabled=step===0
+  $('#next').disabled=step===last
+  $('#play').disabled=last===0
+  $('#play').innerHTML=timer?icon('pause')+'Pause':icon('play')+(step===last?'Replay':step?'Resume':'Play story')
+}
+function stop(){
+  clearInterval(timer)
+  timer=null
+  display()
+}
+function seek(i){step=Math.min(last,Math.max(0,i));stop()}
+$('#prev').onclick=()=>seek(step-1)
+$('#next').onclick=()=>seek(step+1)
+$('#play').onclick=()=>{
+  if(timer)return stop()
+  if(step===last)step=0
+  timer=setInterval(()=>{
+    if(++step===last)stop()
+    else display()
+  },6200)
+  display()
+}
+const demo=[
+  ['One risk found','Billing uses version 1.0.0 of a vulnerable library. The team has one upgrade slot.','Find an upgrade'],
+  ['Upgrade recommended','The tool picks version 1.10.0. The risk stays open until a new scan confirms the upgrade.','Check the next scan'],
+  ['No open risks','The next scan confirms billing uses version 1.10.0. The tool clears the warning.','Try again']
+]
+function example(i){
+  document.querySelectorAll('#journey li').forEach((el,j)=>{
+    el.setAttribute('aria-current',i===j?'step':'false')
+    el.classList.toggle('done',j<i)
+  })
+  const [title,line,label]=demo[i]
+  const heading=document.createElement('strong')
+  heading.textContent=title
+  const text=document.createElement('p')
+  text.textContent=line
+  $('#example').replaceChildren(heading,text)
+  $('#demo').textContent=label
+  $('#demo').onclick=()=>offline?example((i+1)%demo.length):loadBilling((i+1)%demo.length)
+}
+$('#example').setAttribute('aria-live','polite')
+function route(){
+  if($('main').hidden)return
+  const hash=['#agents','#results'].includes(location.hash)?location.hash:'#story'
+  stop()
+  document.querySelectorAll('section').forEach(el=>el.hidden=el!==$(hash))
+  document.querySelectorAll('nav a').forEach(el=>el.setAttribute('aria-current',el.hash===hash?'page':'false'))
+  if(!runId){
+    $('#more').href=hash==='#results'?'#story':'#results'
+    $('#more').textContent=hash==='#results'?'Back to project →':'Explore results →'
+    if(hash==='#results' && !offline)loadBilling(0)
+    if(hash!=='#results')++billingRequest
+  }
+  requestAnimationFrame(()=>window.scrollTo(0,0))
+}
+window.addEventListener('hashchange',route)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+// The file export is deliberately independent of the loopback observer.
+const offline=document.body.hasAttribute('data-export')||location.protocol==='file:'
+let runId=null, previous='', billingRequest=0
+async function get(path){
+  const res=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(3500)})
+  if(!res.ok)throw Error(String(res.status))
+  return res.json()
+}
+async function loadBilling(i){
+  const request=++billingRequest
+  $('#demo').disabled=true
+  const label=$('#results .box p')
+  try{
+    const b=await get('/api/v1/workshop/billing')
+    if(request!==billingRequest)return
+    label.textContent=b.connected?'Connected to Exposure · Sample billing data':'Recorded Docker responses · Sample billing data'
+    demo[0][1]='Billing uses version '+b.current+' of a vulnerable library. The team has one upgrade slot.'
+    demo[1][1]='The tool picks version '+b.upgrade+'. A new scan must confirm the upgrade.'
+    demo[2]=b.remaining===0
+      ?['No open risks','The next scan confirms version '+b.upgrade+'. The tool clears the warning.','Try again']
+      :['Risks remain','Open risks after the new scan: '+b.remaining,'Try again']
+    example(i)
+  }catch{
+    if(request!==billingRequest)return
+    label.textContent='Service unavailable'
+    $('#example').textContent='The billing example could not be refreshed.'
+    $('#demo').textContent='Retry'
+    $('#demo').onclick=()=>loadBilling(i)
+  }finally{
+    if(request===billingRequest)$('#demo').disabled=false
+  }
+}
+function clock(utc){return new Date(utc).toISOString().slice(11,19)+' UTC'}
+function duration(times){
+  const seconds=Math.round((Date.parse(times.at(-1))-Date.parse(times[0]))/1000)
+  $('.row span').innerHTML=icon('clock')+Math.floor(seconds/60)+' min '+seconds%60+' sec'
+}
+function exposure(data){
+  stamps=data.times.slice(1).map(clock)
+  duration(data.times)
+  $('.stats strong').textContent=data.passed+' / '+data.total
+  $('#results details p:last-child').textContent='Exposure · Stage 1 · Revision '+data.revision.slice(0,7)+' · No hidden score available'
+  $('#source').textContent='Exposure · Stage 1 · '+new Date(data.times[0]).toLocaleDateString('en-GB',{timeZone:'UTC'})
+  $('.badge').innerHTML=icon('history')+'Run replay'
+  $('#scope').textContent=(data.probe_failed?'The Stage 2 probe failed. ':'')+'Stages 2–4 remain unclaimed.'
+}
+const actions={
+  Assigned:['plan','Plan','Work assigned','The planner divided the task between the builder and checker.'],
+  Submitted:['build','Build','Ready for review','The builder sent the first version for testing.'],
+  'Repair requested':['check','Check','Changes needed','The checker asked the builder for a repair.'],
+  Resubmitted:['fix','Repair','Repair delivered','The builder sent the revised version for another check.'],
+  Passed:['pass','Retest','Review passed','The checker approved the revised work.'],
+  Unresolved:['check','Retest','Review incomplete','The checker could not confirm the repair.'],
+  Reported:['flag','Finish','Outcome reported','The planner reported the result.'],
+  'Reported unresolved':['flag','Report','Review incomplete','The planner reported that verification was still unresolved.']
+}
+function selectedRun(data){
+  const mode=data.mode
+  const label=({mock:'MOCK',preflight:'Preflight',replay:'Practice replay',check:'Practice check',release:'Practice release'})[mode]
+  $('#story h1').textContent='Agent workshop'
+  $('#more').href='/control'
+  $('#more').textContent='Technical view →'
+  const events=data.events||[]
+  steps=events.map(e=>[agents.findIndex(a=>a[1]===e.actor),...actions[e.action]])
+  const status=data.state||data.status||events.at(-1)?.action||'Inputs captured'
+  if(!steps.length)steps=[[-1,'plan','Status',status,mode==='release'?'Package verification · '+data.recovery:'No agent handoffs recorded.']]
+  stamps=events.map(e=>clock(e.utc))
+  if(events.length>1)duration(events.map(e=>e.utc))
+  else $('.row span').textContent=clock(data.utc||events[0].utc)
+  $('.badge').textContent=label
+  $('#source').textContent=label+' · '+(data.practice||data.run.split('-')[1].slice(0,6))
+  $('#story>p').textContent=events.length?'Follow the recorded handoffs for this practice run.':'Observer status for the selected run.'
+  $('#agents>p').textContent=events.length?'Pick an agent to inspect recorded work.':'No agent work has been recorded.'
+  $('#results h1').textContent=label
+  $('#results>p').textContent='Current status · '+status
+  $('#results .box').hidden=true
+  const results=$('#results .box:last-child')
+  results.replaceChildren()
+  const details=mode==='check'?['Original check · '+data.baseline_verdict,'Repair check · '+data.repair_verdict]:
+    mode==='release'?['Recovery · '+data.recovery,'Recorded checks · '+(data.checks.join(', ')||'Pending')]:
+    events.length?['Recorded handoffs · '+events.length,data.offline_passed?'Offline verification passed':'No offline pass recorded']:
+    ['Inputs captured · '+data.track,'No checks recorded']
+  for(const text of details){
+    const line=document.createElement('p')
+    line.textContent=text
+    results.append(line)
+  }
+}
+async function refresh(){
+  try{
+    const {run,studio}=await get('/run.json')
+    if(!run && (studio || location.port==='8794')){
+      $('.create-link').href=studio?'/studio/':'http://127.0.0.1:8795/'
+      $('.create-link').hidden=false
+    }
+    if(previous && run!==runId){location.reload();return}
+    const data=await get(run?'/api/v1/runs/'+encodeURIComponent(run)+'/snapshot':'/api/v1/workshop')
+    if(run && data.run!==run)throw Error()
+    const signature=JSON.stringify(data)
+    const recovering=previous && $('#connection').textContent
+    if(previous!==signature){
+      const initial=!previous
+      runId=run
+      if(run)selectedRun(data)
+      else exposure(data)
+      timeline()
+      step=run?last:0
+      $('main').hidden=false
+      if(initial)route()
+      else stop()
+      previous=signature
+    }
+    if(recovering && !run && !$('#results').hidden)loadBilling(0)
+    $('#connection').textContent=''
+  }catch(error){
+    if(previous){
+      stop()
+      ++billingRequest
+      $('#demo').disabled=true
+    }
+    $('#connection').textContent=previous?'Disconnected · Showing the last saved view. Retrying…':'Run unavailable · Retrying…'
+    if(error.message==='404' && !previous){
+      $('#connection').textContent='This observer has no workshop data. Select a saved run or open the offline replay.'
+    }else if(!previous){
+      $('#connection').textContent='The local run could not be verified. Check the observer and archive. Retrying…'
+    }
+  }finally{
+    setTimeout(refresh,3000)
+  }
+}
+if(offline){
+  $('#connection').textContent=''
+  $('.badge').innerHTML=icon('history')+'Offline replay'
+  if(document.body.dataset.local){
+    $('.create-link').href='http://127.0.0.1:8795/'
+    $('.create-link').hidden=false
+  }
+  timeline()
+  example(0)
+  $('main').hidden=false
+  route()
+}else refresh()
+</script>
+</body></html>
