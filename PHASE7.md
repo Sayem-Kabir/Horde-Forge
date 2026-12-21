@@ -89,10 +89,41 @@ The original error and retries are preserved under the private Phase 7
 directory in recheck-20261218095044, recheck-posix-20261218095128 and
 review-clone-20261218095338-check. All three mandate hashes matched.
 
+### Private candidate | 21 December 2026
+
+The original package directory above remains the preserved staging copy.
+The separate local repository at `%LOCALAPPDATA%/HordeForge/phase7/private-candidate`
+has no remote and disables default push. The team authorized MIT for original
+work and private Git storage of the intact evidence. The first private commit
+158f48d added the drafts, MIT text, scope notice, Go license, mandates, manifest,
+room and usage. Its successor 640971629551cdbff71ff03fc570a370b0b8754f
+changed only the draft Go test timeout instructions. No BAND code changed.
+
+A fresh local clone in final-local-check verified the committed files without
+overlays. Git fsck, the eight service hashes, three mandate hashes, original
+room and usage checksums, 288 distinct message IDs and seven event anchors
+passed. The three roles exchanged mentions in both directions. The original
+stage tree matches 62422be. The local pattern scan found no known credential
+match across Git blobs. It cannot certify every private value is safe.
+
+The offline checker and isolated --all completed successfully on the final
+clone using the Windows path conversion above. See final-local-isolated
+for the Stage 1 result of 8/8 and failed automatic Stage 2 probe. An
+uncached Docker build from the same service tree returned health 200, reset
+204, summary 200 and malformed query 422. Media checksums matched. The
+private RELEASE-REVIEW.md beside the candidate lists the release holds.
+
+The optional Go volume test timed out in fsync under a five-minute process
+limit on Docker Desktop. With a 15-minute limit the same disk-backed suite
+passed 4/4 in 285.421 s, including import in 5.288 s and restart in 4.766 s
+with 180,000 exposures. The in-memory temporary filesystem run passed 4/4
+separately. No test assertions or service code changed.
+
 ### Remaining requirements
 
 Keep the original export private. It contains 122 tool events and eight
 messages containing the host username. The usage file includes an absolute
-workspace path. Resolve redaction, participant authorship, MIT rights and
-notices before packaging for publication. Public clone and link checks,
-team entries, submission and receipt remain outside private build scope.
+workspace path. The permission for private storage does not authorize public
+disclosure. Address the entire Git history before sharing any redacted copy.
+The participant must write README.md and FACTORY.md. Public clone and link
+checks, team entries, submission and receipt remain outside private build scope.

@@ -1,13 +1,13 @@
-# Phase 7 | Private demo built, release pending | 18 Dec 2026
+# Phase 7 | Private candidate verified, publication held | 21 Dec 2026
 - W01-W07 passed. Reviewed desktop/mobile, 6 widths, one navigation 42.5 ms. 94 tests, one warning.
 - Studio preview/edit/undo and ZIP persistence passed. Separate local model. No BAND dispatch.
-- Offline review ZIP verified. Windows path error resolved via POSIX retry. See PHASE7.md.
+- Private candidate 6409716, no remote. MIT and Go notices added. See PHASE7.md.
 - Attempt D 62422be84475115fa9791a8419c5055b815ded12 unchanged.
-- Clone fsck, 8 source files, 9 hashes and manifest verified. See PHASE7.md.
-- Isolated Stage 1 passed 8/8 with one warning. Stage 2 probe failed.
-- Organizer gates 1, 2 and mandates passed with drafts. Replay controls passed. Docker cursor 200 to 422.
-- Rendered six PDF pages. Full MP4 decode passed (162.72s). Captions separate.
-- Next participant authorship, privacy and license review. No push or submission.
+- Clean local clone fsck and evidence hashes passed. Media checksums matched.
+- Organizer check passed with drafts. POSIX path retry isolated 8/8. Stage 2 probe failed.
+- Health 200, reset 204, summary 200, invalid cursor 422. Go 4/4 with tmpfs.
+- Disk test timed out at 5m. Retry with 15m passed 4/4 in 285.421 s. 180,000 restored.
+- Next participant-authored docs and public privacy decision. No push or submission.
 # Phase 6 | H3 Exposure Stage 1 accepted privately | 17 Dec 2026
 - Attempt D accepted service 62422be84475115fa9791a8419c5055b815ded12.
 - H3 + observer baseline 7b00091. Organizer eaa253c. Preflight 924b09faa5adae01.
