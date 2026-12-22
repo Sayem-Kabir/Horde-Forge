@@ -9,6 +9,10 @@ software upgrades. It passed the eight public Stage 1 checks after one repair.
 
 ## Explore the public project
 
+For the evaluated service, follow the [build and startup instructions](stage-1/RUN.md).
+The [factory report](FACTORY.md) explains how the checker caught two problems
+after the first implementation passed the public suite.
+
 Download or clone this repository and open [demo/index.html](demo/index.html)
 in a browser. The offline walkthrough needs no server, accounts or model.
 You can also [watch the demo](demo/HordeForge.mp4), [read the slides](demo/HordeForge.pdf)

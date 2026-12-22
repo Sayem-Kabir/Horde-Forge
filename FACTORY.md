@@ -1,4 +1,21 @@
-# HordeForge practice factory
+# HordeForge factory
+
+Team Panda used three BAND seats to build Exposure Stage 1. The Boss assigned
+the task, Generator A committed the service, and Discriminator A reviewed
+each frozen revision. The first revision passed eight public checks but
+accepted a malformed pagination cursor and an invalid saved history.
+After one repair, both inputs returned HTTP 422. A separate Docker run
+confirmed that the failed import preserved the previous state.
+
+The recorded run took 24 minutes 52 seconds. The collector reported 148,144
+input tokens, 5,125,919 cache reads and 46,011 output tokens across three
+sessions. Dollar cost was unavailable. The accepted revision was
+`62422be`. Stage 1 passed all eight public checks. The Stage 2 probe failed.
+
+See the [seat mandates](mandates/) and [run walkthrough](demo/index.html).
+Codex prepared this summary from the run record and verification reports.
+
+## Practice factory
 
 The H3 profile separates assignment, implementation and independent review.
 The Boss assigns a scoped task to Generator A. The generator identifies a
