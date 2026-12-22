@@ -1,5 +1,7 @@
 # HordeForge
 
+**Team Panda** · Md Sayem Kabir and Saif Mostasir Rohan
+
 HordeForge is a three-agent software team. In the recorded BAND run, the
 planner assigned the job, the builder wrote Exposure, and the checker caught
 two issues that passed the public tests. Exposure helps teams prioritize
