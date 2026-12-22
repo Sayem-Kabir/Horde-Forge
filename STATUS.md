@@ -7,7 +7,7 @@
 - Organizer check passed with drafts. POSIX path retry isolated 8/8. Stage 2 probe failed.
 - Health 200, reset 204, summary 200, invalid cursor 422. Go 4/4 with tmpfs.
 - Disk test timed out at 5m. Retry with 15m passed 4/4 in 285.421 s. 180,000 restored.
-- Public showcase authorized. Exclude room and usage records. Event submission still on hold.
+- Dec 22: demo MP4 and 3 Attempt D mandates verified. 39 targeted tests passed. Room and usage private.
 # Phase 6 | H3 Exposure Stage 1 accepted privately | 17 Dec 2026
 - Attempt D accepted service 62422be84475115fa9791a8419c5055b815ded12.
 - H3 + observer baseline 7b00091. Organizer eaa253c. Preflight 924b09faa5adae01.

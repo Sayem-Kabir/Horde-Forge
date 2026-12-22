@@ -45,6 +45,8 @@ def prepare(root, repo, mandates, mode):
     if sha(job) != files[name]:
         raise ValueError("Stage changed")
     headers = b"Harness: Codex\nModel: gpt-6.3-astra\nEffort: low\n\n"
+    if (mandates / "practice").is_dir():
+        mandates = mandates / "practice"
     seats = {}
     for role in ROLES:
         body = (mandates / f"{role}.md").read_bytes()

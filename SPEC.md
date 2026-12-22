@@ -147,7 +147,7 @@ The proposed `hf-seat` client may access only the operations allowed by the call
 
 Create a separate file for each enabled seat. The following six blocks are proposed file contents. Review them across two unrelated rehearsal jobs and against the [organizer's mandate guide][mandates]. Keep handles, actual paths, per-run budgets, application behavior, job-specific test expectations and endpoint details in the runtime job or an approved mapping. Apply the same review to any automatically loaded instructions.
 
-### 4.1 `mandates/boss.md`
+### 4.1 `mandates/practice/boss.md`
 
 ```text
 Owns
@@ -163,7 +163,7 @@ Stops or refuses
 Never edit the product or approve your own proposal. Do not invent missing requirements. Record unresolved mandatory ambiguity, unavailable access or exhausted limits and preserve the last accepted result.
 ```
 
-### 4.2 `mandates/generator_a.md`
+### 4.2 `mandates/practice/generator_a.md`
 
 ```text
 Owns
@@ -179,7 +179,7 @@ Stops or refuses
 Decline expired assignments, out-of-scope writes and changes to protected checks. Do not claim acceptance from your own tests or continue after the allotted attempts.
 ```
 
-### 4.3 `mandates/discriminator_a.md`
+### 4.3 `mandates/practice/discriminator_a.md`
 
 ```text
 Owns
